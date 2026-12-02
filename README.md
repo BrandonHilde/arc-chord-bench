@@ -86,6 +86,31 @@ that together make exactly one semicircle of radius 5. Three circles of radius 6
 centres 39, 25 and 33 from the line have short arcs that together make exactly one full
 circle of radius 65.
 
+## The same method on an unsolved problem
+
+`packing.py` applies the nudge-and-extrapolate method to a problem that is still open:
+fitting n equal circles of radius 1 into the smallest possible circle. The best
+arrangements for n = 15, 16, 17 and 18 have been known since 1969 to 1975, and nobody has
+proved that any of them is the best possible.
+
+The script starts from random arrangements, nudges the circles until no small move shrinks
+the outer circle, sharpens the best arrangement to hundreds of digits using the pairs of
+circles that touch, and then looks for an exact polynomial that the radius satisfies.
+
+| n | Outer radius found | Matches the published value | Exact description found |
+|---|---|---|---|
+| 15 | 4.521356964706164… | yes, to 60 digits | root of a degree-8 polynomial; equals `1 + sqrt(6 + 2/sqrt(5) + 4*sqrt(1 + 2/sqrt(5)))` |
+| 16 | 4.615425594873194… | yes (4.615…) | none of degree up to 12 |
+| 17 | 4.792033748310579… | yes (4.792…) | not yet searched |
+| 18 | 4.863703305156273… | yes (4.863…) | `R^4 − 4R^3 − 10R^2 + 28R + 1 = 0`, that is `1 + sqrt(2) + sqrt(6)` |
+
+For n = 15, 29 of 400 random starts reached the best-known arrangement, the rest settled
+into worse ones, and none did better.
+
+What this does and does not show: the method finds the best-known arrangements from
+scratch and recovers their exact formulas, and it gives evidence that nothing better is
+nearby. It cannot prove that nothing better exists. That proof is the unsolved part.
+
 ## What is and is not new here
 
 Items 1 to 4 and the exact relations are classical results (Lindemann–Weierstrass,
@@ -103,6 +128,7 @@ python3 -m venv .venv
 .venv/bin/python recheck.py    # the delicate checks again at 2,000 digits, plus exact proofs
 .venv/bin/python figure.py     # ratios for one sample drawing; writes shape.svg
 .venv/bin/python relations.py  # exact relations between circles, proved with integers
+.venv/bin/python packing.py 15 # the method applied to packing 15 circles in a circle
 ```
 
 ## Limits
