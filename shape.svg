@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 700" width="860" height="700" font-family="Helvetica, Arial, sans-serif">
+<rect width="860" height="700" fill="#fbfaf7"/>
+<circle cx="300" cy="340" r="230" fill="none" stroke="#1f5fa8" stroke-width="2.5"/>
+<circle cx="300" cy="340" r="3.5" fill="#1f5fa8"/>
+<circle cx="622" cy="340" r="138" fill="none" stroke="#b5482a" stroke-width="2.5"/>
+<circle cx="622" cy="340" r="3.5" fill="#b5482a"/>
+<circle cx="208" cy="202" r="184" fill="none" stroke="#2e7d4f" stroke-width="2.5"/>
+<circle cx="208" cy="202" r="3.5" fill="#2e7d4f"/>
+<circle cx="691" cy="386" r="69" fill="none" stroke="#7a4fa3" stroke-width="2.5"/>
+<circle cx="691" cy="386" r="3.5" fill="#7a4fa3"/>
+<line x1="20" y1="340" x2="840" y2="340" stroke="#222" stroke-width="2"/>
+<circle cx="70.0" cy="340" r="5" fill="#fff" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="70.0" y="326" font-size="17" font-weight="700" text-anchor="middle" fill="#1f5fa8">A</text>
+<circle cx="86.3" cy="340" r="5" fill="#fff" stroke="#2e7d4f" stroke-width="2.5"/>
+<text x="86.3" y="366" font-size="17" font-weight="700" text-anchor="middle" fill="#2e7d4f">B</text>
+<circle cx="329.7" cy="340" r="5" fill="#fff" stroke="#2e7d4f" stroke-width="2.5"/>
+<text x="329.7" y="326" font-size="17" font-weight="700" text-anchor="middle" fill="#2e7d4f">C</text>
+<circle cx="484.0" cy="340" r="5" fill="#fff" stroke="#b5482a" stroke-width="2.5"/>
+<text x="484.0" y="366" font-size="17" font-weight="700" text-anchor="middle" fill="#b5482a">D</text>
+<circle cx="530.0" cy="340" r="5" fill="#fff" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="530.0" y="326" font-size="17" font-weight="700" text-anchor="middle" fill="#1f5fa8">E</text>
+<circle cx="639.6" cy="340" r="5" fill="#fff" stroke="#7a4fa3" stroke-width="2.5"/>
+<text x="639.6" y="366" font-size="17" font-weight="700" text-anchor="middle" fill="#7a4fa3">F</text>
+<circle cx="742.4" cy="340" r="5" fill="#fff" stroke="#7a4fa3" stroke-width="2.5"/>
+<text x="742.4" y="326" font-size="17" font-weight="700" text-anchor="middle" fill="#7a4fa3">G</text>
+<circle cx="760.0" cy="340" r="5" fill="#fff" stroke="#b5482a" stroke-width="2.5"/>
+<text x="760.0" y="366" font-size="17" font-weight="700" text-anchor="middle" fill="#b5482a">H</text>
+<rect x="40" y="612" width="18" height="5" fill="#1f5fa8"/>
+<text x="66" y="621" font-size="15" fill="#222">A-E: largest circle, centre on the line</text>
+<rect x="440" y="612" width="18" height="5" fill="#b5482a"/>
+<text x="466" y="621" font-size="15" fill="#222">D-H: second circle, centre on the line</text>
+<rect x="40" y="642" width="18" height="5" fill="#2e7d4f"/>
+<text x="66" y="651" font-size="15" fill="#222">B-C: circle centred above the line</text>
+<rect x="440" y="642" width="18" height="5" fill="#7a4fa3"/>
+<text x="466" y="651" font-size="15" fill="#222">F-G: small circle, below the line</text>
+</svg>

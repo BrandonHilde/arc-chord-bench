@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arc and Chord Bench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a drafting sheet. The drawing takes the left two thirds; a title-block style
+   column on the right holds shapes, measurements, target and the nudge log. */
+:root {
+  --paper: #eef2f5;
+  --panel: #f8fafb;
+  --grid: #d2dbe3;
+  --grid-strong: #b4c1cd;
+  --ink: #14233b;
+  --muted: #586a80;
+  --rule: #1d4f91;
+  --accent: #c2410c;
+  --good: #1a7f4b;
+  --c1: #1d4f91; --c2: #a8323e; --c3: #1f7a5a; --c4: #7b3fa0; --c5: #a16207; --c6: #0e7490;
+  --display: "Saira Condensed", "Arial Narrow", sans-serif;
+  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0f2742; --panel: #132f4f; --grid: #1c3d60; --grid-strong: #2a5480;
+    --ink: #e7f0fa; --muted: #93adc8; --rule: #9fd0ff; --accent: #ffb454; --good: #6ee7a8;
+    --c1: #8ec5ff; --c2: #ff9aa5; --c3: #7fe0b8; --c4: #d2a8ff; --c5: #f5c56b; --c6: #7fdcf0;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0f2742; --panel: #132f4f; --grid: #1c3d60; --grid-strong: #2a5480;
+  --ink: #e7f0fa; --muted: #93adc8; --rule: #9fd0ff; --accent: #ffb454; --good: #6ee7a8;
+  --c1: #8ec5ff; --c2: #ff9aa5; --c3: #7fe0b8; --c4: #d2a8ff; --c5: #f5c56b; --c6: #7fdcf0;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--body); font-size: 15px; line-height: 1.45;
+}
+.sheet { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr); gap: 16px; padding: 16px; min-height: 100%; }
+.board { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.titleblock { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; border-bottom: 2px solid var(--ink); padding-bottom: 6px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: 34px; letter-spacing: .04em; text-transform: uppercase; margin: 0; line-height: 1; }
+.titleblock p { margin: 0; color: var(--muted); max-width: 62ch; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button, select, input { font: inherit; color: inherit; }
+button {
+  background: var(--panel); border: 1.5px solid var(--ink); border-radius: 3px; padding: 5px 11px;
+  font-family: var(--display); font-weight: 600; font-size: 16px; letter-spacing: .05em; text-transform: uppercase; cursor: pointer;
+}
+button:hover { background: var(--ink); color: var(--paper); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+button.primary:hover { filter: brightness(1.1); background: var(--accent); color: var(--paper); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+select, input[type="number"], input[type="text"] {
+  background: var(--paper); border: 1px solid var(--grid-strong); border-radius: 3px; padding: 4px 6px;
+  font-family: var(--mono); font-size: 13.5px; min-width: 0;
+}
+label.inline { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13.5px; }
+.canvaswrap { position: relative; flex: 1 1 auto; min-height: 420px; border: 1.5px solid var(--ink); background: var(--panel); overflow: hidden; }
+svg#board { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; }
+.hint { color: var(--muted); font-size: 13px; margin: 0; }
+.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+section.card { background: var(--panel); border: 1.5px solid var(--ink); padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 19px; letter-spacing: .07em; text-transform: uppercase; margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+h2 small { font-family: var(--body); font-weight: 400; font-size: 12.5px; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+th { font-family: var(--display); font-weight: 600; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; text-align: right; color: var(--muted); padding: 2px 6px; border-bottom: 1px solid var(--grid-strong); white-space: nowrap; }
+td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+tr.sel td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+td.closest { outline: 2px solid var(--accent); outline-offset: -2px; font-weight: 600; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: baseline; }
+.fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; }
+.fields label { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; color: var(--muted); }
+.fields input { width: 100%; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.verdict { border-left: 4px solid var(--accent); padding: 4px 10px; font-size: 14px; }
+.verdict.hit { border-left-color: var(--good); }
+.verdict b { font-family: var(--mono); font-weight: 600; }
+.pill { display: inline-block; font-family: var(--display); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: 13px; padding: 0 7px; border: 1.5px solid currentColor; border-radius: 99px; margin-right: 6px; }
+.pill.near { color: var(--accent); } .pill.hit { color: var(--good); } .pill.far { color: var(--muted); }
+#log { max-height: 220px; overflow: auto; }
+p.note { margin: 0; color: var(--muted); font-size: 13px; max-width: 65ch; }
+@media (max-width: 900px) { .sheet { grid-template-columns: minmax(0, 1fr); } .canvaswrap { min-height: 340px; height: 62vw; flex: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="board">
+    <div class="titleblock">
+      <h1>Arc and Chord Bench</h1>
+      <p>A line crosses circles. For each circle, compare the straight distance between the two crossing points with the distance along the circle.</p>
+    </div>
+    <div class="toolbar">
+      <button id="addCircle" type="button">Add circle</button>
+      <button id="delCircle" type="button">Delete selected</button>
+      <button id="levelLine" type="button">Level the line</button>
+      <label class="inline" for="snap">Snap to
+        <select id="snap">
+          <option value="1">whole numbers</option>
+          <option value="0.5">halves</option>
+          <option value="0.1">tenths</option>
+          <option value="0">nothing</option>
+        </select>
+      </label>
+      <button id="zoomOut" type="button" aria-label="Zoom out">−</button>
+      <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
+      <button id="fit" type="button">Fit</button>
+      <button id="reset" type="button">Reset example</button>
+    </div>
+    <div class="canvaswrap" id="wrap">
+      <svg id="board" role="img" aria-label="Drawing of the line and circles"></svg>
+    </div>
+    <p class="hint">Drag a circle's centre dot to move it and the square on its rim to resize it. Drag the two diamonds to tilt or shift the line. Drag empty space to pan.</p>
+  </div>
+
+  <div class="side">
+    <section class="card">
+      <h2>Selected shape <small id="selName"></small></h2>
+      <div class="fields" id="fields"></div>
+    </section>
+
+    <section class="card">
+      <h2>Measurements <small>curved ÷ straight</small></h2>
+      <div class="scroll"><table id="meas"></table></div>
+      <p class="note">t is the distance from the circle's centre to the line, divided by its radius. The ratio depends on t alone.</p>
+    </section>
+
+    <section class="card">
+      <h2>Target</h2>
+      <div class="row">
+        <label class="inline" for="target">Number
+          <select id="target"></select>
+        </label>
+        <label class="inline" for="custom">Custom
+          <input id="custom" type="text" inputmode="decimal" size="12" value="2.5">
+        </label>
+        <label class="inline" for="mult">Ratio ×
+          <input id="mult" type="number" step="any" value="1" style="width:5.5em">
+        </label>
+      </div>
+      <div class="verdict" id="closest"></div>
+    </section>
+
+    <section class="card">
+      <h2>Nudge and extrapolate</h2>
+      <div class="row">
+        <label class="inline" for="which">Measure
+          <select id="which"></select>
+        </label>
+        <label class="inline" for="vary">Move
+          <select id="vary"></select>
+        </label>
+      </div>
+      <div class="row">
+        <button class="primary" id="solve" type="button">Close the gap</button>
+        <button id="undo" type="button" disabled>Undo move</button>
+      </div>
+      <div class="verdict" id="result">Pick a measure and what to move, then close the gap. Each step moves the shape a little, measures again, and uses the change to predict where the gap reaches zero.</div>
+      <div class="scroll" id="log"><table id="logt"></table></div>
+      <p class="note">Any target within reach can be hit by moving a shape. The telling part is the coordinate that hits it: a whole number or simple fraction would be remarkable, a long decimal is what chance gives. Calculations here carry about 15 significant digits.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+"use strict";
+(function () {
+const COLORS = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)", "var(--c6)"];
+const TARGETS = [
+  { id: "pi2", label: "π/2", value: Math.PI / 2 },
+  { id: "pi", label: "π", value: Math.PI },
+  { id: "e", label: "e", value: Math.E },
+  { id: "phi", label: "golden ratio", value: (1 + Math.sqrt(5)) / 2 },
+  { id: "sqrt2", label: "√2", value: Math.SQRT2 },
+  { id: "sqrt3", label: "√3", value: Math.sqrt(3) },
+  { id: "two", label: "2", value: 2 },
+  { id: "three", label: "3", value: 3 },
+  { id: "alpha", label: "1/α (fine structure)", value: 137.035999177 },
+  { id: "mp", label: "proton/electron mass", value: 1836.152673426 },
+  { id: "custom", label: "custom", value: NaN }
+];
+const EXAMPLE = {
+  line: { x1: -13, y1: 0, x2: 23, y2: 0 },
+  circles: [
+    { id: 1, x: 0, y: 0, r: 10 }, { id: 2, x: 14, y: 0, r: 6 },
+    { id: 3, x: -4, y: 6, r: 8 }, { id: 4, x: 17, y: -2, r: 3 }
+  ],
+  nextId: 5, sel: 4, target: "e", custom: "2.5", mult: 1, snap: "1"
+};
+
+let state, view = { cx: 5, cy: 0, s: 16 }, drag = null, undoStack = null, lastLog = null;
+const svg = document.getElementById("board"), wrap = document.getElementById("wrap");
+const $ = (id) => document.getElementById(id);
+
+// ---------- geometry ----------
+function measure(c, line) {
+  const dx = line.x2 - line.x1, dy = line.y2 - line.y1, L = Math.hypot(dx, dy);
+  if (!(L > 0) || !(c.r > 0)) return null;
+  const ux = dx / L, uy = dy / L;
+  const d = Math.abs((c.x - line.x1) * uy - (c.y - line.y1) * ux);
+  if (!(d < c.r)) return null;                       // misses or only touches
+  const along = (c.x - line.x1) * ux + (c.y - line.y1) * uy;
+  const h = Math.sqrt(c.r * c.r - d * d), t = d / c.r, s = Math.sqrt(1 - t * t);
+  return {
+    t, chord: 2 * h, short: Math.acos(t) / s, long: Math.acos(-t) / s,
+    p: [{ s: along - h, x: line.x1 + (along - h) * ux, y: line.y1 + (along - h) * uy },
+        { s: along + h, x: line.x1 + (along + h) * ux, y: line.y1 + (along + h) * uy }]
+  };
+}
+function letter(i) { let s = ""; i += 1; while (i > 0) { i -= 1; s = String.fromCharCode(65 + (i % 26)) + s; i = Math.floor(i / 26); } return s; }
+function analyse() {
+  const rows = [], pts = [];
+  state.circles.forEach((c, k) => {
+    const m = measure(c, state.line);
+    rows.push({ c, k, m });
+    if (m) m.p.forEach((p, j) => pts.push({ p, row: rows.length - 1, j }));
+  });
+  pts.sort((a, b) => a.p.s - b.p.s);
+  pts.forEach((q, i) => { q.p.label = letter(i); });
+  return { rows, pts };
+}
+function targetValue() {
+  const t = TARGETS.find((x) => x.id === state.target) || TARGETS[0];
+  if (t.id === "custom") { const v = parseFloat(String(state.custom).replace(",", ".")); return v; }
+  return t.value;
+}
+function fmt(x, n) {
+  if (!isFinite(x)) return "–";
+  const a = Math.abs(x);
+  if (a !== 0 && (a >= 1e7 || a < 1e-4)) return x.toExponential(Math.max(1, (n || 6) - 2));
+  return x.toFixed(n === undefined ? 6 : n);
+}
+function trim(x) { return String(parseFloat(x.toPrecision(15))); }
+function bestFraction(x, maxDen) {
+  let p0 = 0, q0 = 1, p1 = 1, q1 = 0, y = x, best = null;
+  for (let i = 0; i < 40; i++) {
+    const a = Math.floor(y), p2 = a * p1 + p0, q2 = a * q1 + q0;
+    if (q2 > maxDen) break;
+    p0 = p1; q0 = q1; p1 = p2; q1 = q2; best = [p1, q1];
+    const f = y - a; if (Math.abs(f) < 1e-13) break; y = 1 / f;
+  }
+  return best;
+}
+
+// ---------- drawing ----------
+function size() { const r = wrap.getBoundingClientRect(); return { W: Math.max(200, r.width), H: Math.max(200, r.height) }; }
+function sx(x, W) { return W / 2 + (x - view.cx) * view.s; }
+function sy(y, H) { return H / 2 - (y - view.cy) * view.s; }
+function fit() {
+  const { W, H } = size();
+  let x0 = Math.min(state.line.x1, state.line.x2), x1 = Math.max(state.line.x1, state.line.x2);
+  let y0 = Math.min(state.line.y1, state.line.y2), y1 = Math.max(state.line.y1, state.line.y2);
+  state.circles.forEach((c) => { x0 = Math.min(x0, c.x - c.r); x1 = Math.max(x1, c.x + c.r); y0 = Math.min(y0, c.y - c.r); y1 = Math.max(y1, c.y + c.r); });
+  view.cx = (x0 + x1) / 2; view.cy = (y0 + y1) / 2;
+  view.s = Math.max(2, Math.min(W / (x1 - x0 + 4), H / (y1 - y0 + 4)));
+}
+function gridStep() { const steps = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000]; return steps.find((g) => g * view.s >= 22) || 1000; }
+function draw(an) {
+  const { W, H } = size();
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const out = [];
+  const g = gridStep(), xa = view.cx - W / 2 / view.s, xb = view.cx + W / 2 / view.s, ya = view.cy - H / 2 / view.s, yb = view.cy + H / 2 / view.s;
+  for (let x = Math.ceil(xa / g) * g; x <= xb; x += g) {
+    const major = Math.abs(Math.round(x / g) % 5) === 0;
+    out.push(`<line x1="${sx(x, W)}" y1="0" x2="${sx(x, W)}" y2="${H}" stroke="var(${major ? "--grid-strong" : "--grid"})" stroke-width="1"/>`);
+    if (major) out.push(`<text x="${sx(x, W) + 3}" y="${H - 5}" font-size="11" fill="var(--muted)" font-family="var(--mono)">${trim(x)}</text>`);
+  }
+  for (let y = Math.ceil(ya / g) * g; y <= yb; y += g) {
+    const major = Math.abs(Math.round(y / g) % 5) === 0;
+    out.push(`<line x1="0" y1="${sy(y, H)}" x2="${W}" y2="${sy(y, H)}" stroke="var(${major ? "--grid-strong" : "--grid"})" stroke-width="1"/>`);
+    if (major) out.push(`<text x="4" y="${sy(y, H) - 3}" font-size="11" fill="var(--muted)" font-family="var(--mono)">${trim(y)}</text>`);
+  }
+  // the line, extended across the sheet
+  const l = state.line, dx = l.x2 - l.x1, dy = l.y2 - l.y1, L = Math.hypot(dx, dy) || 1, far = (W + H) / view.s;
+  out.push(`<line x1="${sx(l.x1 - dx / L * far, W)}" y1="${sy(l.y1 - dy / L * far, H)}" x2="${sx(l.x2 + dx / L * far, W)}" y2="${sy(l.y2 + dy / L * far, H)}" stroke="var(--ink)" stroke-width="2"/>`);
+  // circles
+  an.rows.forEach(({ c, k, m }) => {
+    const col = COLORS[k % COLORS.length], sel = c.id === state.sel;
+    out.push(`<circle cx="${sx(c.x, W)}" cy="${sy(c.y, H)}" r="${c.r * view.s}" fill="none" stroke="${col}" stroke-width="${sel ? 3.5 : 2.2}" ${m ? "" : 'stroke-dasharray="6 5"'}/>`);
+    out.push(`<circle data-role="rimhit" data-id="${c.id}" cx="${sx(c.x, W)}" cy="${sy(c.y, H)}" r="${c.r * view.s}" fill="none" stroke="transparent" stroke-width="14" style="cursor:pointer"/>`);
+  });
+  an.rows.forEach(({ c, k }) => {
+    const col = COLORS[k % COLORS.length], hx = c.x + c.r * Math.SQRT1_2, hy = c.y + c.r * Math.SQRT1_2;
+    out.push(`<rect data-role="rim" data-id="${c.id}" x="${sx(hx, W) - 6}" y="${sy(hy, H) - 6}" width="12" height="12" fill="var(--panel)" stroke="${col}" stroke-width="2.2" style="cursor:nesw-resize"/>`);
+    out.push(`<circle data-role="centre" data-id="${c.id}" cx="${sx(c.x, W)}" cy="${sy(c.y, H)}" r="7" fill="${col}" stroke="var(--panel)" stroke-width="2" style="cursor:move"/>`);
+  });
+  // line handles
+  [["l1", l.x1, l.y1], ["l2", l.x2, l.y2]].forEach(([role, x, y]) => {
+    out.push(`<rect data-role="${role}" x="${sx(x, W) - 7}" y="${sy(y, H) - 7}" width="14" height="14" transform="rotate(45 ${sx(x, W)} ${sy(y, H)})" fill="var(--ink)" stroke="var(--panel)" stroke-width="2" style="cursor:move"/>`);
+  });
+  // labelled crossing points
+  an.pts.forEach((q, i) => {
+    const col = COLORS[an.rows[q.row].k % COLORS.length], X = sx(q.p.x, W), Y = sy(q.p.y, H);
+    out.push(`<circle cx="${X}" cy="${Y}" r="4.5" fill="var(--panel)" stroke="${col}" stroke-width="2.2" pointer-events="none"/>`);
+    out.push(`<text x="${X}" y="${Y + (i % 2 ? 22 : -11)}" text-anchor="middle" font-size="15" font-weight="700" font-family="var(--display)" fill="${col}" pointer-events="none">${q.p.label}</text>`);
+  });
+  svg.innerHTML = out.join("");
+}
+
+// ---------- panels ----------
+function measureList(an) {
+  const list = [];
+  an.rows.forEach((r) => {
+    if (!r.m) return;
+    const name = r.m.p[0].label + "–" + r.m.p[1].label;
+    list.push({ key: r.c.id + ":short", id: r.c.id, way: "short", name: name + " short way", value: r.m.short });
+    list.push({ key: r.c.id + ":long", id: r.c.id, way: "long", name: name + " long way", value: r.m.long });
+  });
+  return list;
+}
+function renderPanels(an) {
+  const T = targetValue(), k = Number(state.mult) || 1, list = measureList(an);
+  let best = null;
+  if (isFinite(T)) list.forEach((m) => { const gap = m.value * k - T; if (!best || Math.abs(gap) < Math.abs(best.gap)) best = { m, gap }; });
+  // measurements
+  let h = "<tr><th>Pair</th><th>Straight</th><th>t</th><th>Short way</th><th>Long way</th></tr>";
+  an.rows.forEach((r) => {
+    const col = COLORS[r.k % COLORS.length], sel = r.c.id === state.sel ? ' class="sel"' : "";
+    if (!r.m) { h += `<tr${sel} data-pick="${r.c.id}"><td><span class="swatch" style="background:${col}"></span>no crossing</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>`; return; }
+    const cs = best && best.m.key === r.c.id + ":short" ? ' class="closest"' : "", cl = best && best.m.key === r.c.id + ":long" ? ' class="closest"' : "";
+    h += `<tr${sel} data-pick="${r.c.id}"><td><span class="swatch" style="background:${col}"></span>${r.m.p[0].label}–${r.m.p[1].label}</td><td>${fmt(r.m.chord, 4)}</td><td>${fmt(r.m.t, 4)}</td><td${cs}>${fmt(r.m.short * k, 6)}</td><td${cl}>${fmt(r.m.long * k, 6)}</td></tr>`;
+  });
+  $("meas").innerHTML = h;
+  // closest
+  const box = $("closest");
+  if (!isFinite(T)) { box.className = "verdict"; box.textContent = "Type a number in the custom box."; }
+  else if (!best) { box.className = "verdict"; box.textContent = "The line does not cross any circle yet."; }
+  else {
+    const rel = Math.abs(best.gap) / Math.abs(T), cls = rel < 1e-9 ? "hit" : rel < 0.01 ? "near" : "far";
+    const word = cls === "hit" ? "Hit" : cls === "near" ? "Near miss" : "Not close";
+    box.className = "verdict" + (cls === "hit" ? " hit" : "");
+    box.innerHTML = `<span class="pill ${cls}">${word}</span>Closest to <b>${fmt(T, 9)}</b> is ${best.m.name}: <b>${fmt(best.m.value * k, 9)}</b>, off by <b>${best.gap >= 0 ? "+" : ""}${fmt(best.gap, 9)}</b> (${(rel * 100).toPrecision(3)}%).`;
+  }
+  // selects for the solver
+  const which = $("which"), prev = which.value;
+  which.innerHTML = list.map((m) => `<option value="${m.key}">${m.name}</option>`).join("");
+  if (list.some((m) => m.key === prev)) which.value = prev; else if (best) which.value = best.m.key;
+  $("solve").disabled = !list.length || !isFinite(T);
+  // selected shape fields
+  const c = state.circles.find((x) => x.id === state.sel), f = $("fields");
+  const inp = (id, label, v) => `<label for="${id}">${label}<input id="${id}" type="number" step="any" value="${trim(v)}"></label>`;
+  if (c) {
+    const row = an.rows.find((r) => r.c.id === c.id);
+    $("selName").textContent = row && row.m ? "circle " + row.m.p[0].label + "–" + row.m.p[1].label : "circle (no crossing)";
+    f.innerHTML = inp("f_x", "centre x", c.x) + inp("f_y", "centre y", c.y) + inp("f_r", "radius", c.r);
+  } else { $("selName").textContent = "none"; f.innerHTML = ""; }
+  f.innerHTML += inp("f_x1", "line: left x", state.line.x1) + inp("f_y1", "line: left y", state.line.y1) + "<span></span>" + inp("f_x2", "line: right x", state.line.x2) + inp("f_y2", "line: right y", state.line.y2);
+}
+function renderLog() {
+  if (!lastLog) { $("logt").innerHTML = ""; return; }
+  let h = "<tr><th>Step</th><th>" + lastLog.varName + "</th><th>Ratio</th><th>Gap</th></tr>";
+  lastLog.steps.forEach((s, i) => { h += `<tr><td>${i}${s.note ? " " + s.note : ""}</td><td>${trim(s.v)}</td><td>${fmt(s.val, 12)}</td><td>${s.gap.toExponential(3)}</td></tr>`; });
+  $("logt").innerHTML = h;
+}
+function render() { const an = analyse(); draw(an); renderPanels(an); renderLog(); $("undo").disabled = !undoStack; }
+
+// ---------- the nudge-and-extrapolate solver ----------
+const VARS = [
+  { id: "y", name: "circle up or down (centre y)" }, { id: "x", name: "circle left or right (centre x)" }, { id: "r", name: "circle radius" },
+  { id: "y1", name: "line: left end height" }, { id: "y2", name: "line: right end height" }
+];
+function getVar(st, id, v) { const c = st.circles.find((x) => x.id === id); return v === "y1" || v === "y2" ? st.line[v] : c[v]; }
+function setVar(st, id, v, val) { const c = st.circles.find((x) => x.id === id); if (v === "y1" || v === "y2") st.line[v] = val; else c[v] = val; }
+function solve() {
+  const [idStr, way] = $("which").value.split(":"), id = Number(idStr), v = $("vary").value;
+  const T = targetValue(), k = Number(state.mult) || 1;
+  const trial = JSON.parse(JSON.stringify(state));
+  const f = (val) => { setVar(trial, id, v, val); const c = trial.circles.find((x) => x.id === id); const m = measure(c, trial.line); return m ? m[way] * k - T : NaN; };
+  const ratioOf = (gap) => gap + T;
+  const lo = way === "short" ? k * 1 : k * Math.PI / 2, hi = way === "short" ? k * Math.PI / 2 : Infinity;
+  const res = $("result");
+  const done = (cls, html) => { res.className = "verdict" + (cls ? " " + cls : ""); res.innerHTML = html; render(); };
+  const reachable = way === "short" ? (T > lo && T <= hi) : T >= lo;
+  if (!reachable) {
+    lastLog = null;
+    return done("", `Out of reach. The ${way} way of any circle only gives values ${way === "short" ? "above " + fmt(lo, 4) + " and up to " + fmt(hi, 4) : "from " + fmt(lo, 4) + " upward"}. Try the other way round, or change the multiplier.`);
+  }
+  const c0 = getVar(state, id, v), g0 = f(c0), steps = [{ v: c0, val: ratioOf(g0), gap: g0, note: "(start)" }];
+  const scale = Math.max(1e-3, Math.abs(c0) * 1e-3, 1e-3 * (state.circles.find((x) => x.id === id).r));
+  let c1 = c0 + scale, g1 = f(c1);
+  if (!isFinite(g1) || Math.abs(g1) > Math.abs(g0)) {            // wrong direction: try the other way
+    const cb = c0 - scale, gb = f(cb);
+    if (isFinite(gb) && (!isFinite(g1) || Math.abs(gb) < Math.abs(g1))) { c1 = cb; g1 = gb; }
+  }
+  if (!isFinite(g1) || Math.abs(g1 - g0) < 1e-15) {
+    lastLog = { varName: VARS.find((x) => x.id === v).name, steps };
+    return done("", "Moving that does not change this ratio. With a level line, sliding a circle sideways changes nothing, and a circle centred on the line always gives π/2. Pick something else to move.");
+  }
+  steps.push({ v: c1, val: ratioOf(g1), gap: g1, note: "(nudge)" });
+  const tol = 1e-13 * Math.max(1, Math.abs(T)), loose = 1e-9 * Math.max(1, Math.abs(T));
+  let a = c0, ga = g0, b = c1, gb2 = g1, ok = Math.abs(g1) < tol;
+  for (let i = 0; i < 80 && !ok; i++) {
+    if (gb2 === ga) { ok = Math.abs(gb2) < loose; break; }
+    let next = b - gb2 * (b - a) / (gb2 - ga), gn = f(next), tries = 0;
+    while ((!isFinite(gn) || Math.abs(gn) > 4 * Math.abs(gb2)) && tries < 50) { next = (next + b) / 2; gn = f(next); tries++; }   // overshoot: come back halfway
+    if (!isFinite(gn)) break;
+    steps.push({ v: next, val: ratioOf(gn), gap: gn, note: tries ? "(halved)" : "" });
+    a = b; ga = gb2; b = next; gb2 = gn;
+    if (Math.abs(gn) < tol) { ok = true; break; }
+    if (Math.abs(b - a) <= 1e-16 * Math.max(1, Math.abs(b))) { ok = Math.abs(gn) < loose; break; }
+  }
+  if (!ok && Math.abs(gb2) < loose) ok = true;
+  lastLog = { varName: VARS.find((x) => x.id === v).name, steps };
+  if (!ok) return done("", "The steps did not settle. Moving this shape alone cannot reach the target from here; try moving something else.");
+  undoStack = JSON.stringify(state);
+  setVar(state, id, v, b); state.sel = id;
+  const fr = bestFraction(b, 1000), frv = fr ? fr[0] / fr[1] : NaN;
+  let simple;
+  const frName = fr ? (fr[1] === 1 ? String(fr[0]) : fr[0] + "/" + fr[1]) : "";
+  if (fr && Math.abs(frv - b) < 1e-11 * Math.max(1, Math.abs(b))) { b = frv; setVar(state, id, v, b); simple = `That is the simple number <b>${frName}</b> as far as 15 digits can tell. Worth checking at higher precision.`; }
+  else if (fr) { const gf = f(frv); f(b); simple = `It is not a simple fraction. The nearest with a denominator up to 1000 is <b>${frName}</b>, ${isFinite(gf) ? "which leaves a gap of <b>" + gf.toExponential(3) + "</b>" : "and there the line no longer crosses the circle"}.`; }
+  else simple = "";
+  done("hit", `<span class="pill hit">Hit</span>After ${steps.length - 1} moves the ${VARS.find((x) => x.id === v).name} is <b>${trim(b)}</b> (it was ${trim(c0)}), and the ratio is <b>${fmt(ratioOf(gb2), 12)}</b>. ${simple}`);
+}
+
+// ---------- events ----------
+function snapv(x) { const s = Number(state.snap); return s > 0 ? Math.round(x / s) * s : x; }
+function local(e) { const r = svg.getBoundingClientRect(), { W, H } = size(); return { x: view.cx + (e.clientX - r.left - W / 2) / view.s, y: view.cy - (e.clientY - r.top - H / 2) / view.s, px: e.clientX, py: e.clientY }; }
+svg.addEventListener("pointerdown", (e) => {
+  const role = e.target.dataset ? e.target.dataset.role : null, id = Number(e.target.dataset && e.target.dataset.id), p = local(e);
+  if (role === "centre" || role === "rim" || role === "rimhit") { state.sel = id; }
+  if (role === "rimhit") { render(); return; }
+  drag = { role: role || "pan", id, start: p, view0: { ...view } };
+  if (role === "centre") { const c = state.circles.find((x) => x.id === id); drag.off = { x: c.x - p.x, y: c.y - p.y }; }
+  svg.setPointerCapture(e.pointerId); render();
+});
+svg.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const p = local(e), c = state.circles.find((x) => x.id === drag.id);
+  if (drag.role === "centre" && c) { c.x = snapv(p.x + drag.off.x); c.y = snapv(p.y + drag.off.y); }
+  else if (drag.role === "rim" && c) { c.r = Math.max(Number(state.snap) || 0.05, snapv(Math.hypot(p.x - c.x, p.y - c.y))); }
+  else if (drag.role === "l1") { state.line.x1 = snapv(p.x); state.line.y1 = snapv(p.y); }
+  else if (drag.role === "l2") { state.line.x2 = snapv(p.x); state.line.y2 = snapv(p.y); }
+  else if (drag.role === "pan") { view.cx = drag.view0.cx - (p.px - drag.start.px) / view.s; view.cy = drag.view0.cy + (p.py - drag.start.py) / view.s; }
+  if (drag.role !== "pan") { undoStack = null; }
+  render();
+});
+const endDrag = () => { drag = null; };
+svg.addEventListener("pointerup", endDrag); svg.addEventListener("pointercancel", endDrag);
+$("meas").addEventListener("click", (e) => { const tr = e.target.closest("tr[data-pick]"); if (tr) { state.sel = Number(tr.dataset.pick); render(); } });
+$("fields").addEventListener("change", (e) => {
+  const v = parseFloat(e.target.value); if (!isFinite(v)) return;
+  const c = state.circles.find((x) => x.id === state.sel), key = e.target.id.slice(2);
+  if (["x", "y", "r"].includes(key) && c) c[key] = key === "r" ? Math.max(1e-6, v) : v; else if (key in state.line) state.line[key] = v;
+  undoStack = null; render();
+});
+$("addCircle").addEventListener("click", () => { const c = { id: state.nextId++, x: snapv(view.cx), y: snapv(view.cy + 2), r: 3 }; state.circles.push(c); state.sel = c.id; render(); });
+$("delCircle").addEventListener("click", () => { state.circles = state.circles.filter((c) => c.id !== state.sel); state.sel = state.circles.length ? state.circles[state.circles.length - 1].id : null; undoStack = null; render(); });
+$("levelLine").addEventListener("click", () => { const y = snapv((state.line.y1 + state.line.y2) / 2); state.line.y1 = y; state.line.y2 = y; undoStack = null; render(); });
+$("snap").addEventListener("change", (e) => { state.snap = e.target.value; });
+$("zoomIn").addEventListener("click", () => { view.s *= 1.25; render(); });
+$("zoomOut").addEventListener("click", () => { view.s /= 1.25; render(); });
+$("fit").addEventListener("click", () => { fit(); render(); });
+$("reset").addEventListener("click", () => { state = JSON.parse(JSON.stringify(EXAMPLE)); undoStack = null; lastLog = null; syncControls(); fit(); render(); });
+$("target").addEventListener("change", (e) => { state.target = e.target.value; render(); });
+$("custom").addEventListener("input", (e) => { state.custom = e.target.value; state.target = "custom"; $("target").value = "custom"; render(); });
+$("mult").addEventListener("input", (e) => { state.mult = parseFloat(e.target.value) || 1; render(); });
+$("solve").addEventListener("click", solve);
+$("undo").addEventListener("click", () => { if (undoStack) { state = JSON.parse(undoStack); undoStack = null; lastLog = null; $("result").className = "verdict"; $("result").textContent = "Move undone."; syncControls(); render(); } });
+new ResizeObserver(() => render()).observe(wrap);
+
+function syncControls() { $("target").value = state.target; $("custom").value = state.custom; $("mult").value = state.mult; $("snap").value = state.snap; }
+function start(saved) {
+  state = saved && saved.circles ? saved : JSON.parse(JSON.stringify(EXAMPLE));
+  $("target").innerHTML = TARGETS.map((t) => `<option value="${t.id}">${t.label}${isFinite(t.value) ? " = " + parseFloat(t.value.toPrecision(10)) : ""}</option>`).join("");
+  $("vary").innerHTML = VARS.map((v) => `<option value="${v.id}">${v.name}</option>`).join("");
+  syncControls(); fit(); render();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => state);
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
