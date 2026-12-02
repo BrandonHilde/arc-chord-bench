@@ -86,30 +86,57 @@ that together make exactly one semicircle of radius 5. Three circles of radius 6
 centres 39, 25 and 33 from the line have short arcs that together make exactly one full
 circle of radius 65.
 
-## The same method on an unsolved problem
+## The same method on a packing problem
 
-`packing.py` applies the nudge-and-extrapolate method to a problem that is still open:
-fitting n equal circles of radius 1 into the smallest possible circle. The best
-arrangements for n = 15, 16, 17 and 18 have been known since 1969 to 1975, and nobody has
-proved that any of them is the best possible.
+`packing.py` applies the nudge-and-extrapolate method to a long-standing problem: fitting
+n equal circles of radius 1 into the smallest possible circle. The best arrangements for
+n = 15, 16, 17 and 18 were found between 1969 and 1975. For fifty years nobody could prove
+they were the best possible. A computer-assisted proof for n = 15, 16, 17, 18 and 20 was
+posted online in October 2026
+([paper and verification programs](https://nor-git.pages.dev/circle-packing/)); as far as
+we know it has not yet been formally reviewed.
 
 The script starts from random arrangements, nudges the circles until no small move shrinks
-the outer circle, sharpens the best arrangement to hundreds of digits using the pairs of
+the outer circle, sharpens the best arrangement to thousands of digits using the pairs of
 circles that touch, and then looks for an exact polynomial that the radius satisfies.
 
 | n | Outer radius found | Matches the published value | Exact description found |
 |---|---|---|---|
 | 15 | 4.521356964706164… | yes, to 60 digits | root of a degree-8 polynomial; equals `1 + sqrt(6 + 2/sqrt(5) + 4*sqrt(1 + 2/sqrt(5)))` |
-| 16 | 4.615425594873194… | yes (4.615…) | none of degree up to 12 |
-| 17 | 4.792033748310579… | yes (4.792…) | not yet searched |
+| 16 | 4.615425594873194… | yes (4.615…) | none found: a wider one-off search at 12,000 digits found no whole-number polynomial of degree up to 160 |
+| 17 | 4.792033748310579… | yes (4.792…) | root of a degree-26 polynomial, given below |
 | 18 | 4.863703305156273… | yes (4.863…) | `R^4 − 4R^3 − 10R^2 + 28R + 1 = 0`, that is `1 + sqrt(2) + sqrt(6)` |
 
 For n = 15, 29 of 400 random starts reached the best-known arrangement, the rest settled
 into worse ones, and none did better.
 
-What this does and does not show: the method finds the best-known arrangements from
-scratch and recovers their exact formulas, and it gives evidence that nothing better is
-nearby. It cannot prove that nothing better exists. That proof is the unsolved part.
+### The radius for 17 circles as one polynomial
+
+Write `x = (R − 1)^2`, where R is the outer radius for 17 circles. Then x is a root of
+
+```
+75 x^13 − 4036 x^12 + 96896 x^11 − 1388224 x^10 + 13169152 x^9 − 86003712 x^8
++ 391176192 x^7 − 1241759744 x^6 + 2749235200 x^5 − 4215275520 x^4
++ 4383047680 x^3 − 2948595712 x^2 + 1157627904 x − 201326592 = 0
+```
+
+with `x = 14.37951994…`. This polynomial cannot be factored, so 13 is the true degree of x
+and 26 is the true degree of R.
+
+How sure is this? Run at 3,000 digits (`packing.py 17 400 30 3000`), the polynomial was
+found from the first 2,250 digits of the radius and then checked against 750 further digits
+it had never seen; it is zero on all of them. That
+is overwhelming numerical evidence, but it is not a proof: a proof would derive the
+polynomial from the touching conditions by algebra. We have not found this polynomial
+written out anywhere else. The October 2026 paper describes the same radius by a chain of
+square-root formulas instead.
+
+### What this does and does not show
+
+The method finds the best-known arrangements from scratch and recovers exact descriptions
+of them, and it gives evidence that nothing better is nearby. It cannot prove that nothing
+better exists. That is a different kind of work, and it is what the October 2026 paper
+claims to have done.
 
 ## What is and is not new here
 
@@ -129,6 +156,7 @@ python3 -m venv .venv
 .venv/bin/python figure.py     # ratios for one sample drawing; writes shape.svg
 .venv/bin/python relations.py  # exact relations between circles, proved with integers
 .venv/bin/python packing.py 15 # the method applied to packing 15 circles in a circle
+.venv/bin/python packing.py 17 # the same for 17 circles; prints the degree-26 polynomial
 ```
 
 ## Limits

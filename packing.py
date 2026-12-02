@@ -1,8 +1,10 @@
-"""Apply the nudge-and-extrapolate method to an unsolved problem: packing n unit circles into the
+"""Apply the nudge-and-extrapolate method to a packing problem: fitting n unit circles into the
 smallest possible circle.
 
-For n = 15 the best arrangement known was found by Pirl in 1969. Nobody has proved that it is the
-best possible. (The cases up to n = 14 are proved; n = 14 only in 2024.)
+For n = 15 the best arrangement known was found by Pirl in 1969. For fifty years nobody could prove
+it was the best possible; a computer-assisted proof for n = 15, 16, 17, 18 and 20 was posted in
+October 2026 (see the README). This script does not prove anything: it finds arrangements and
+describes them exactly.
 
 Method, in the same three steps as the drawing tool:
   1. start from a random arrangement;
@@ -12,6 +14,7 @@ Method, in the same three steps as the drawing tool:
      then test whether the answer is a recognisable exact number.
 
 Usage:  python packing.py [n] [random starts] [largest polynomial degree to try] [digits]
+        defaults: 15 circles, 300 starts, degree 30, 1500 digits
 """
 import sys
 import numpy as np
@@ -197,25 +200,51 @@ if n == 15:
 # ---- step 4: is the sharpened radius an exact algebraic number? ----
 # Push the same contact equations to many more digits, then look for a whole-number polynomial that
 # the radius satisfies. Finding one turns a decimal into an exact description.
-max_degree = int(sys.argv[3]) if len(sys.argv) > 3 else 12
-digits = int(sys.argv[4]) if len(sys.argv) > 4 else 400
+#
+# The search uses lattice reduction (LLL). Three quarters of the digits are used to find a candidate
+# and the last quarter are held back to test it. A candidate is accepted only if it is still zero on
+# the held-back digits and its coefficients are far smaller than a chance fit would need.
+max_degree = int(sys.argv[3]) if len(sys.argv) > 3 else 30
+digits = int(sys.argv[4]) if len(sys.argv) > 4 else 1500
+
+
+def find_polynomial(value, degree, digits):
+    """Coefficients (constant term first) of a polynomial of this degree with value as a root, or None."""
+    import flint
+    use = digits * 3 // 4
+    powers = [mp.mpf(1)]
+    for _ in range(degree):
+        powers.append(powers[-1] * value)
+    scale = mp.mpf(10) ** use
+    rows = [[int(j == i) for j in range(degree + 1)] + [int(mp.nint(scale * powers[i]))] for i in range(degree + 1)]
+    reduced = flint.fmpz_mat(rows).lll()
+    for i in range(degree + 1):
+        co = [int(reduced[i, j]) for j in range(degree + 1)]
+        size = len(str(max(abs(c) for c in co)))
+        leftover = abs(sum(c * p for c, p in zip(co, powers)))
+        if leftover < mp.mpf(10) ** (-(digits - 30 - size)) and size < use / (degree + 1) / 2:
+            if co[-1] < 0:
+                co = [-c for c in co]
+            return co, leftover
+    return None
+
+
 if sharp is not None and max_degree > 0:
     u, left = sharpen(u, digits)
+    mp.mp.dps = digits + 20
     Rbig = u[0]
     found = None
-    for degree in range(2, max_degree + 1, 2):
-        mp.mp.dps = digits
-        coeffs = mp.findpoly(Rbig, n=degree, maxcoeff=10 ** (digits // 30), tol=mp.mpf(10) ** (-(digits * 3 // 4)), maxsteps=10 ** 6)
-        print(f"   tried degree {degree}: {'found' if coeffs else 'nothing'}", flush=True)
-        if coeffs:
-            found = (degree, coeffs)
+    for degree in range(2, max_degree + 1):
+        found = find_polynomial(Rbig, degree, digits)
+        if found:
             break
     if found:
-        degree, coeffs = found
-        terms = " ".join(f"{'+' if c > 0 else '-'} {abs(c)}" + (f" R^{degree - i}" if degree - i > 1 else " R" if degree - i == 1 else "")
-                         for i, c in enumerate(coeffs) if c)
+        co, leftover = found
+        terms = " ".join(f"{'+' if c > 0 else '-'} {abs(c)}" + (f" R^{k}" if k > 1 else " R" if k == 1 else "")
+                         for k, c in reversed(list(enumerate(co))) if c)
         print(f"\nexact description: R is a root of a polynomial of degree {degree} with whole-number coefficients:")
         print("   " + terms.lstrip("+ ") + " = 0")
-        print(f"   leftover when R ({digits} digits) is put in:", mp.nstr(mp.polyval(coeffs, Rbig), 5))
+        print(f"   leftover when R ({digits} digits) is put in:", mp.nstr(leftover, 5))
+        print(f"   found from the first {digits * 3 // 4} digits, then confirmed on the remaining {digits - digits * 3 // 4}")
     else:
-        print(f"\nno polynomial of even degree up to {max_degree} with coefficients below 10^{digits // 30} fits the radius")
+        print(f"\nno polynomial of degree up to {max_degree} fits the radius at {digits} digits")
