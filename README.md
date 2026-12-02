@@ -11,7 +11,7 @@ this repository is a set of tools for exploring what values come out.
 ## Try the tool
 
 Open `tool/index.html` in a browser, or use the hosted copy at
-<https://brandonhilde.github.io/arc-chord-bench/tool/>.
+<https://www.brandonhilde.com/arc-chord-bench/tool/>.
 
 - Add circles, drag them, resize them, and tilt or shift the line.
 - Every crossing point is lettered, and a table shows the arc-to-chord ratio for each
