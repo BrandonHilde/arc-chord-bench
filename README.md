@@ -84,4 +84,5 @@ python3 -m venv .venv
 
 ## License
 
-MIT. See `LICENSE`.
+Apache License 2.0. See `LICENSE` and `NOTICE`. You are free to use and adapt this work.
+If you pass it on, keep the copyright and `NOTICE` file with it and say what you changed.
