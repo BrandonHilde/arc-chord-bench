@@ -92,6 +92,10 @@ td.closest { outline: 2px solid var(--accent); outline-offset: -2px; font-weight
 .pill.near { color: var(--accent); } .pill.hit { color: var(--good); } .pill.far { color: var(--muted); }
 #log { max-height: 220px; overflow: auto; }
 p.note { margin: 0; color: var(--muted); font-size: 13px; max-width: 65ch; }
+#relations { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+#relations .rel { border-left: 4px solid var(--good); padding: 2px 10px; }
+#relations .rel b, code { font-family: var(--mono); font-weight: 500; font-size: 13px; }
+#relations .none { color: var(--muted); }
 @media (max-width: 900px) { .sheet { grid-template-columns: minmax(0, 1fr); } .canvaswrap { min-height: 340px; height: 62vw; flex: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -118,7 +122,14 @@ p.note { margin: 0; color: var(--muted); font-size: 13px; max-width: 65ch; }
       <button id="zoomOut" type="button" aria-label="Zoom out">−</button>
       <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
       <button id="fit" type="button">Fit</button>
-      <button id="reset" type="button">Reset example</button>
+      <label class="inline" for="preset">Example
+        <select id="preset">
+          <option value="sketch">sketch with four circles</option>
+          <option value="semi">two arcs make a semicircle</option>
+          <option value="full">three arcs make a full circle</option>
+        </select>
+      </label>
+      <button id="reset" type="button">Reload</button>
     </div>
     <div class="canvaswrap" id="wrap">
       <svg id="board" role="img" aria-label="Drawing of the line and circles"></svg>
@@ -136,6 +147,22 @@ p.note { margin: 0; color: var(--muted); font-size: 13px; max-width: 65ch; }
       <h2>Measurements <small>curved ÷ straight</small></h2>
       <div class="scroll"><table id="meas"></table></div>
       <p class="note">t is the distance from the circle's centre to the line, divided by its radius. The ratio depends on t alone.</p>
+    </section>
+
+    <section class="card">
+      <h2>Path between two points <small>switching circles</small></h2>
+      <div class="row">
+        <label class="inline" for="pfrom">From <select id="pfrom"></select></label>
+        <label class="inline" for="pto">To <select id="pto"></select></label>
+      </div>
+      <div class="verdict" id="pathout"></div>
+      <p class="note">The shortest route that stays on the circles, changing circle only where two circles cross. It is drawn as the thick band.</p>
+    </section>
+
+    <section class="card">
+      <h2>Exact relations <small>in this drawing</small></h2>
+      <div id="relations"></div>
+      <p class="note">φ is a circle's half-angle, arccos(t). Circles combine only within a family: the same square-root part in the half-chord. Checked to 11 digits here; <code>relations.py</code> proves such relations with whole numbers.</p>
     </section>
 
     <section class="card">
@@ -198,7 +225,14 @@ const EXAMPLE = {
     { id: 1, x: 0, y: 0, r: 10 }, { id: 2, x: 14, y: 0, r: 6 },
     { id: 3, x: -4, y: 6, r: 8 }, { id: 4, x: 17, y: -2, r: 3 }
   ],
-  nextId: 5, sel: 4, target: "e", custom: "2.5", mult: 1, snap: "1"
+  nextId: 5, sel: 4, target: "e", custom: "2.5", mult: 1, snap: "1", preset: "sketch"
+};
+const PRESETS = {
+  sketch: EXAMPLE,
+  semi: { line: { x1: -15, y1: 0, x2: 15, y2: 0 }, circles: [{ id: 1, x: -7, y: 3, r: 5 }, { id: 2, x: 7, y: 4, r: 5 }],
+    nextId: 3, sel: 1, target: "pi2", custom: "2.5", mult: 1, snap: "1", preset: "semi" },
+  full: { line: { x1: -230, y1: 0, x2: 230, y2: 0 }, circles: [{ id: 1, x: -140, y: 39, r: 65 }, { id: 2, x: 0, y: 25, r: 65 }, { id: 3, x: 140, y: 33, r: 65 }],
+    nextId: 4, sel: 2, target: "pi", custom: "2.5", mult: 1, snap: "1", preset: "full" }
 };
 
 let state, view = { cx: 5, cy: 0, s: 16 }, drag = null, undoStack = null, lastLog = null;
@@ -221,16 +255,109 @@ function measure(c, line) {
   };
 }
 function letter(i) { let s = ""; i += 1; while (i > 0) { i -= 1; s = String.fromCharCode(65 + (i % 26)) + s; i = Math.floor(i / 26); } return s; }
-function analyse() {
+function analyse(st) {
+  st = st || state;
   const rows = [], pts = [];
-  state.circles.forEach((c, k) => {
-    const m = measure(c, state.line);
+  st.circles.forEach((c, k) => {
+    const m = measure(c, st.line);
     rows.push({ c, k, m });
     if (m) m.p.forEach((p, j) => pts.push({ p, row: rows.length - 1, j }));
   });
   pts.sort((a, b) => a.p.s - b.p.s);
   pts.forEach((q, i) => { q.p.label = letter(i); });
-  return { rows, pts };
+  // the arc graph: crossing points of the line, and points where two circles cross
+  const nodes = [], on = st.circles.map(() => []);
+  const scale = Math.max(1, ...st.circles.map((c) => c.r));
+  const node = (x, y) => {
+    for (let i = 0; i < nodes.length; i++) if (Math.hypot(nodes[i].x - x, nodes[i].y - y) < 1e-9 * scale) return i;
+    nodes.push({ x, y }); return nodes.length - 1;
+  };
+  const put = (k, n) => { const c = st.circles[k]; if (!on[k].some((e) => e.n === n)) on[k].push({ n, a: Math.atan2(nodes[n].y - c.y, nodes[n].x - c.x) }); };
+  rows.forEach((r, k) => { if (r.m) r.m.p.forEach((p) => { p.node = node(p.x, p.y); put(k, p.node); }); });
+  for (let i = 0; i < st.circles.length; i++) for (let j = i + 1; j < st.circles.length; j++) {
+    const A = st.circles[i], B = st.circles[j], d = Math.hypot(B.x - A.x, B.y - A.y);
+    if (!(d > Math.abs(A.r - B.r) && d < A.r + B.r)) continue;
+    const a = (A.r * A.r - B.r * B.r + d * d) / (2 * d), h = Math.sqrt(Math.max(0, A.r * A.r - a * a));
+    const ux = (B.x - A.x) / d, uy = (B.y - A.y) / d, mx = A.x + a * ux, my = A.y + a * uy;
+    [[mx - h * uy, my + h * ux], [mx + h * uy, my - h * ux]].forEach(([x, y]) => { const n = node(x, y); put(i, n); put(j, n); });
+  }
+  const edges = [];
+  on.forEach((list, k) => {
+    if (list.length < 2) return;
+    list.sort((p, q) => p.a - q.a);
+    list.forEach((u, i) => {
+      const v = list[(i + 1) % list.length];
+      let dlt = v.a - u.a; if (dlt <= 0) dlt += 2 * Math.PI;
+      edges.push({ u: u.n, v: v.n, k, a0: u.a, d: dlt, len: st.circles[k].r * dlt });
+    });
+  });
+  return { rows, pts, nodes, edges, st };
+}
+function endpointNode(an, e) {
+  if (!e) return null;
+  const row = an.rows.find((r) => r.c.id === e.id);
+  return row && row.m ? row.m.p[e.j] : null;
+}
+function shortestPath(an, a, b) {
+  const pa = endpointNode(an, a), pb = endpointNode(an, b);
+  if (!pa || !pb || pa.node === pb.node) return null;
+  const n = an.nodes.length, dist = new Array(n).fill(Infinity), via = new Array(n).fill(-1), done = new Array(n).fill(false);
+  dist[pa.node] = 0;
+  for (;;) {
+    let u = -1;
+    for (let i = 0; i < n; i++) if (!done[i] && dist[i] < Infinity && (u < 0 || dist[i] < dist[u])) u = i;
+    if (u < 0 || u === pb.node) break;
+    done[u] = true;
+    an.edges.forEach((e, idx) => {
+      const w = e.u === u ? e.v : e.v === u ? e.u : -1;
+      if (w >= 0 && dist[u] + e.len < dist[w]) { dist[w] = dist[u] + e.len; via[w] = idx; }
+    });
+  }
+  if (!(dist[pb.node] < Infinity)) return null;
+  const route = [];
+  for (let at = pb.node; at !== pa.node;) { const e = an.edges[via[at]]; route.unshift(e); at = e.u === at ? e.v : e.u; }
+  let switches = 0; for (let i = 1; i < route.length; i++) if (route[i].k !== route[i - 1].k) switches++;
+  const straight = Math.hypot(pa.x - pb.x, pa.y - pb.y);
+  return { curved: dist[pb.node], straight, ratio: dist[pb.node] / straight, route, switches, from: pa.label, to: pb.label };
+}
+function currentPath(an) {
+  const P = an.st.path;
+  return P ? shortestPath(an, P.a, P.b) : null;
+}
+function family(c, line) {
+  const whole = (x) => Math.abs(x - Math.round(x)) < 1e-9;
+  if (Math.abs(line.y1 - line.y2) > 1e-12) return null;
+  const d = Math.abs(c.y - line.y1);
+  if (!whole(d) || !whole(c.r) || !(d < c.r)) return null;
+  let n = Math.round(c.r * c.r - d * d), m = 1;
+  for (let p = 2; p * p <= n; p++) { let e = 0; while (n % p === 0) { n /= p; e++; } if (e % 2) m *= p; }
+  return m * n;
+}
+function findRelations(an) {
+  const cs = an.rows.filter((r) => r.m).map((r) => ({ label: r.m.p[0].label + "–" + r.m.p[1].label, phi: Math.acos(r.m.t), r: r.c.r, t: r.m.t }));
+  const multiple = (x) => { const y = x / (Math.PI / 12), k = Math.round(y); return Math.abs(y - k) < 1e-10 ? k : null; };
+  const piName = (k) => { if (k === 0) return "0"; const g = ((a, b) => { while (b) [a, b] = [b, a % b]; return Math.abs(a); })(k, 12), n = k / g, q = 12 / g; return (n === 1 ? "" : n === -1 ? "−" : n) + "π" + (q === 1 ? "" : "/" + q); };
+  const out = [], special = cs.map((c) => multiple(c.phi));
+  cs.forEach((c, i) => { if (special[i] !== null && c.t > 1e-12) out.push(`<b>φ(${c.label}) = ${piName(special[i])}</b>, so its ratios are plain multiples of π.`); });
+  const plain = cs.filter((c, i) => special[i] === null);
+  const term = (n, c, first) => (n < 0 ? "− " : first ? "" : "+ ") + (Math.abs(n) === 1 ? "" : Math.abs(n)) + "φ(" + c.label + ")";
+  const arcs = (list, k) => {
+    if (!list.every((c) => Math.abs(c.r - list[0].r) < 1e-9)) return "";
+    return k === 6 ? " Equal radii: the short arcs together are exactly one semicircle of that radius." : k === 12 ? " Equal radii: the short arcs together are exactly one full circle of that radius." : "";
+  };
+  for (let i = 0; i < plain.length; i++) for (let j = i + 1; j < plain.length; j++) {
+    for (const [a, b] of [[1, 1], [1, -1], [2, 1], [2, -1], [1, 2], [1, -2], [3, 1], [3, -1], [1, 3], [1, -3]]) {
+      const k = multiple(a * plain[i].phi + b * plain[j].phi);
+      if (k !== null && k % 6 === 0) out.push(`<b>${term(a, plain[i], true)} ${term(b, plain[j], false)} = ${piName(k)}</b>.${a === 1 && b === 1 ? arcs([plain[i], plain[j]], k) : ""}`);
+    }
+  }
+  for (let i = 0; i < plain.length; i++) for (let j = i + 1; j < plain.length; j++) for (let l = j + 1; l < plain.length; l++) {
+    for (const [b, c] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      const k = multiple(plain[i].phi + b * plain[j].phi + c * plain[l].phi);
+      if (k !== null && k % 6 === 0) out.push(`<b>${term(1, plain[i], true)} ${term(b, plain[j], false)} ${term(c, plain[l], false)} = ${piName(k)}</b>.${b === 1 && c === 1 ? arcs([plain[i], plain[j], plain[l]], k) : ""}`);
+    }
+  }
+  return out;
 }
 function targetValue() {
   const t = TARGETS.find((x) => x.id === state.target) || TARGETS[0];
@@ -301,6 +428,12 @@ function draw(an) {
   [["l1", l.x1, l.y1], ["l2", l.x2, l.y2]].forEach(([role, x, y]) => {
     out.push(`<rect data-role="${role}" x="${sx(x, W) - 7}" y="${sy(y, H) - 7}" width="14" height="14" transform="rotate(45 ${sx(x, W)} ${sy(y, H)})" fill="var(--ink)" stroke="var(--panel)" stroke-width="2" style="cursor:move"/>`);
   });
+  // the chosen path, as a thick band under the labels
+  const path = currentPath(an);
+  if (path) path.route.forEach((e) => {
+    const c = state.circles[e.k], x0 = c.x + c.r * Math.cos(e.a0), y0 = c.y + c.r * Math.sin(e.a0), x1 = c.x + c.r * Math.cos(e.a0 + e.d), y1 = c.y + c.r * Math.sin(e.a0 + e.d);
+    out.push(`<path d="M ${sx(x0, W)} ${sy(y0, H)} A ${c.r * view.s} ${c.r * view.s} 0 ${e.d > Math.PI ? 1 : 0} 0 ${sx(x1, W)} ${sy(y1, H)}" fill="none" stroke="var(--accent)" stroke-width="8" stroke-opacity="0.38" stroke-linecap="round" pointer-events="none"/>`);
+  });
   // labelled crossing points
   an.pts.forEach((q, i) => {
     const col = COLORS[an.rows[q.row].k % COLORS.length], X = sx(q.p.x, W), Y = sy(q.p.y, H);
@@ -319,6 +452,8 @@ function measureList(an) {
     list.push({ key: r.c.id + ":short", id: r.c.id, way: "short", name: name + " short way", value: r.m.short });
     list.push({ key: r.c.id + ":long", id: r.c.id, way: "long", name: name + " long way", value: r.m.long });
   });
+  const path = currentPath(an);
+  if (path) list.push({ key: "path", id: null, way: "path", name: "path " + path.from + " → " + path.to, value: path.ratio });
   return list;
 }
 function renderPanels(an) {
@@ -326,14 +461,26 @@ function renderPanels(an) {
   let best = null;
   if (isFinite(T)) list.forEach((m) => { const gap = m.value * k - T; if (!best || Math.abs(gap) < Math.abs(best.gap)) best = { m, gap }; });
   // measurements
-  let h = "<tr><th>Pair</th><th>Straight</th><th>t</th><th>Short way</th><th>Long way</th></tr>";
+  let h = "<tr><th>Pair</th><th>Straight</th><th>t</th><th>Family</th><th>Short way</th><th>Long way</th></tr>";
   an.rows.forEach((r) => {
     const col = COLORS[r.k % COLORS.length], sel = r.c.id === state.sel ? ' class="sel"' : "";
-    if (!r.m) { h += `<tr${sel} data-pick="${r.c.id}"><td><span class="swatch" style="background:${col}"></span>no crossing</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>`; return; }
+    if (!r.m) { h += `<tr${sel} data-pick="${r.c.id}"><td><span class="swatch" style="background:${col}"></span>no crossing</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>`; return; }
     const cs = best && best.m.key === r.c.id + ":short" ? ' class="closest"' : "", cl = best && best.m.key === r.c.id + ":long" ? ' class="closest"' : "";
-    h += `<tr${sel} data-pick="${r.c.id}"><td><span class="swatch" style="background:${col}"></span>${r.m.p[0].label}–${r.m.p[1].label}</td><td>${fmt(r.m.chord, 4)}</td><td>${fmt(r.m.t, 4)}</td><td${cs}>${fmt(r.m.short * k, 6)}</td><td${cl}>${fmt(r.m.long * k, 6)}</td></tr>`;
+    h += `<tr${sel} data-pick="${r.c.id}"><td><span class="swatch" style="background:${col}"></span>${r.m.p[0].label}–${r.m.p[1].label}</td><td>${fmt(r.m.chord, 4)}</td><td>${fmt(r.m.t, 4)}</td><td>${family(r.c, state.line) === null ? "–" : family(r.c, state.line)}</td><td${cs}>${fmt(r.m.short * k, 6)}</td><td${cl}>${fmt(r.m.long * k, 6)}</td></tr>`;
   });
   $("meas").innerHTML = h;
+  // path card
+  const opts = an.pts.map((q) => `<option value="${an.rows[q.row].c.id}:${q.j}">${q.p.label}</option>`).join("");
+  const pf = $("pfrom"), pt = $("pto"), key = (e) => (e ? e.id + ":" + e.j : "");
+  pf.innerHTML = opts; pt.innerHTML = opts;
+  pf.value = key(state.path && state.path.a); pt.value = key(state.path && state.path.b);
+  const path = currentPath(an), po = $("pathout");
+  if (!state.path) po.innerHTML = "Needs at least two crossing points.";
+  else if (!path) po.innerHTML = "No route along the circles joins these two points. The circles need to cross each other somewhere between them.";
+  else po.innerHTML = `${path.from} → ${path.to}: straight <b>${fmt(path.straight, 6)}</b>, curved <b>${fmt(path.curved, 6)}</b>, changing circle ${path.switches === 0 ? "nowhere" : path.switches === 1 ? "once" : path.switches + " times"}. Ratio <b>${fmt(path.ratio * k, 9)}</b>.`;
+  // exact relations
+  const rels = findRelations(an);
+  $("relations").innerHTML = rels.length ? rels.map((r) => `<div class="rel">${r}</div>`).join("") : '<div class="none">None among these circles. Try the examples, or give two circles the same family number.</div>';
   // closest
   const box = $("closest");
   if (!isFinite(T)) { box.className = "verdict"; box.textContent = "Type a number in the custom box."; }
@@ -365,7 +512,12 @@ function renderLog() {
   lastLog.steps.forEach((s, i) => { h += `<tr><td>${i}${s.note ? " " + s.note : ""}</td><td>${trim(s.v)}</td><td>${fmt(s.val, 12)}</td><td>${s.gap.toExponential(3)}</td></tr>`; });
   $("logt").innerHTML = h;
 }
-function render() { const an = analyse(); draw(an); renderPanels(an); renderLog(); $("undo").disabled = !undoStack; }
+function ensurePath(an) {
+  if (!state.path || !endpointNode(an, state.path.a) || !endpointNode(an, state.path.b)) {
+    state.path = an.pts.length >= 2 ? { a: { id: an.rows[an.pts[0].row].c.id, j: an.pts[0].j }, b: { id: an.rows[an.pts[an.pts.length - 1].row].c.id, j: an.pts[an.pts.length - 1].j } } : null;
+  }
+}
+function render() { const an = analyse(); ensurePath(an); draw(an); renderPanels(an); renderLog(); $("undo").disabled = !undoStack; }
 
 // ---------- the nudge-and-extrapolate solver ----------
 const VARS = [
@@ -375,21 +527,27 @@ const VARS = [
 function getVar(st, id, v) { const c = st.circles.find((x) => x.id === id); return v === "y1" || v === "y2" ? st.line[v] : c[v]; }
 function setVar(st, id, v, val) { const c = st.circles.find((x) => x.id === id); if (v === "y1" || v === "y2") st.line[v] = val; else c[v] = val; }
 function solve() {
-  const [idStr, way] = $("which").value.split(":"), id = Number(idStr), v = $("vary").value;
+  const isPath = $("which").value === "path";
+  const [idStr, way0] = $("which").value.split(":"), way = isPath ? "path" : way0, id = isPath ? state.sel : Number(idStr), v = $("vary").value;
   const T = targetValue(), k = Number(state.mult) || 1;
   const trial = JSON.parse(JSON.stringify(state));
-  const f = (val) => { setVar(trial, id, v, val); const c = trial.circles.find((x) => x.id === id); const m = measure(c, trial.line); return m ? m[way] * k - T : NaN; };
+  const f = (val) => {
+    setVar(trial, id, v, val);
+    if (isPath) { const p = currentPath(analyse(trial)); return p ? p.ratio * k - T : NaN; }
+    const c = trial.circles.find((x) => x.id === id), m = measure(c, trial.line); return m ? m[way] * k - T : NaN;
+  };
   const ratioOf = (gap) => gap + T;
   const lo = way === "short" ? k * 1 : k * Math.PI / 2, hi = way === "short" ? k * Math.PI / 2 : Infinity;
   const res = $("result");
   const done = (cls, html) => { res.className = "verdict" + (cls ? " " + cls : ""); res.innerHTML = html; render(); };
-  const reachable = way === "short" ? (T > lo && T <= hi) : T >= lo;
+  if (isPath && !state.circles.some((x) => x.id === id) && v !== "y1" && v !== "y2") { lastLog = null; return done("", "Select the circle you want to move first, by clicking it."); }
+  const reachable = isPath ? true : way === "short" ? (T > lo && T <= hi) : T >= lo;
   if (!reachable) {
     lastLog = null;
     return done("", `Out of reach. The ${way} way of any circle only gives values ${way === "short" ? "above " + fmt(lo, 4) + " and up to " + fmt(hi, 4) : "from " + fmt(lo, 4) + " upward"}. Try the other way round, or change the multiplier.`);
   }
   const c0 = getVar(state, id, v), g0 = f(c0), steps = [{ v: c0, val: ratioOf(g0), gap: g0, note: "(start)" }];
-  const scale = Math.max(1e-3, Math.abs(c0) * 1e-3, 1e-3 * (state.circles.find((x) => x.id === id).r));
+  const scale = Math.max(1e-3, Math.abs(c0) * 1e-3, 1e-3 * ((state.circles.find((x) => x.id === id) || { r: 1 }).r));
   let c1 = c0 + scale, g1 = f(c1);
   if (!isFinite(g1) || Math.abs(g1) > Math.abs(g0)) {            // wrong direction: try the other way
     const cb = c0 - scale, gb = f(cb);
@@ -397,7 +555,7 @@ function solve() {
   }
   if (!isFinite(g1) || Math.abs(g1 - g0) < 1e-15) {
     lastLog = { varName: VARS.find((x) => x.id === v).name, steps };
-    return done("", "Moving that does not change this ratio. With a level line, sliding a circle sideways changes nothing, and a circle centred on the line always gives π/2. Pick something else to move.");
+    return done("", isPath ? "Moving that does not change this path's ratio. Select a circle the path runs along, or move something else." : "Moving that does not change this ratio. With a level line, sliding a circle sideways changes nothing, and a circle centred on the line always gives π/2. Pick something else to move.");
   }
   steps.push({ v: c1, val: ratioOf(g1), gap: g1, note: "(nudge)" });
   const tol = 1e-13 * Math.max(1, Math.abs(T)), loose = 1e-9 * Math.max(1, Math.abs(T));
@@ -416,7 +574,7 @@ function solve() {
   lastLog = { varName: VARS.find((x) => x.id === v).name, steps };
   if (!ok) return done("", "The steps did not settle. Moving this shape alone cannot reach the target from here; try moving something else.");
   undoStack = JSON.stringify(state);
-  setVar(state, id, v, b); state.sel = id;
+  setVar(state, id, v, b); if (!isPath) state.sel = id;
   const fr = bestFraction(b, 1000), frv = fr ? fr[0] / fr[1] : NaN;
   let simple;
   const frName = fr ? (fr[1] === 1 ? String(fr[0]) : fr[0] + "/" + fr[1]) : "";
@@ -464,7 +622,11 @@ $("snap").addEventListener("change", (e) => { state.snap = e.target.value; });
 $("zoomIn").addEventListener("click", () => { view.s *= 1.25; render(); });
 $("zoomOut").addEventListener("click", () => { view.s /= 1.25; render(); });
 $("fit").addEventListener("click", () => { fit(); render(); });
-$("reset").addEventListener("click", () => { state = JSON.parse(JSON.stringify(EXAMPLE)); undoStack = null; lastLog = null; syncControls(); fit(); render(); });
+const load = (name) => { state = JSON.parse(JSON.stringify(PRESETS[name] || EXAMPLE)); undoStack = null; lastLog = null; $("result").className = "verdict"; $("result").textContent = "Pick a measure and what to move, then close the gap."; syncControls(); fit(); render(); };
+$("reset").addEventListener("click", () => load(state.preset || "sketch"));
+$("preset").addEventListener("change", (e) => load(e.target.value));
+const pick = () => { const g = (v) => { const [id, j] = v.split(":"); return { id: Number(id), j: Number(j) }; }; if ($("pfrom").value && $("pto").value) { state.path = { a: g($("pfrom").value), b: g($("pto").value) }; render(); } };
+$("pfrom").addEventListener("change", pick); $("pto").addEventListener("change", pick);
 $("target").addEventListener("change", (e) => { state.target = e.target.value; render(); });
 $("custom").addEventListener("input", (e) => { state.custom = e.target.value; state.target = "custom"; $("target").value = "custom"; render(); });
 $("mult").addEventListener("input", (e) => { state.mult = parseFloat(e.target.value) || 1; render(); });
@@ -472,7 +634,7 @@ $("solve").addEventListener("click", solve);
 $("undo").addEventListener("click", () => { if (undoStack) { state = JSON.parse(undoStack); undoStack = null; lastLog = null; $("result").className = "verdict"; $("result").textContent = "Move undone."; syncControls(); render(); } });
 new ResizeObserver(() => render()).observe(wrap);
 
-function syncControls() { $("target").value = state.target; $("custom").value = state.custom; $("mult").value = state.mult; $("snap").value = state.snap; }
+function syncControls() { $("target").value = state.target; $("custom").value = state.custom; $("mult").value = state.mult; $("snap").value = state.snap; $("preset").value = state.preset || "sketch"; }
 function start(saved) {
   state = saved && saved.circles ? saved : JSON.parse(JSON.stringify(EXAMPLE));
   $("target").innerHTML = TARGETS.map((t) => `<option value="${t.id}">${t.label}${isFinite(t.value) ? " = " + parseFloat(t.value.toPrecision(10)) : ""}</option>`).join("");

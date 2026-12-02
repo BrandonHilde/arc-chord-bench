@@ -20,6 +20,11 @@ Open `tool/index.html` in a browser, or use the hosted copy at
 - "Close the gap" moves one shape a little, measures again, and uses the change to
   predict where the gap reaches zero. It repeats until the target is hit and shows each
   step. This is the secant method.
+- "Path between two points" finds the shortest route that stays on the circles, changing
+  circle only where two circles cross, and compares it with the straight distance.
+- "Exact relations" lists any exact identities between the circles in the drawing. Two
+  built-in examples show them: two arcs that make a semicircle, and three arcs that make
+  a full circle.
 
 The tool works to about 15 significant digits. The Python scripts go much further.
 
@@ -59,10 +64,33 @@ line passes through two whole-number points.
    decimal, all equally well. What would be remarkable is a target hit by small or simple
    coordinates, and the tool reports the coordinate for that reason.
 
+## Exact relations between circles
+
+`relations.py` looks for identities between the half-angles φ = arccos(t) of different
+circles, and proves each one with whole-number arithmetic (no decimals).
+
+Every circle with whole-number radius r and whole-number distance d from the line belongs
+to a family, named by a squarefree number m: r² − d² = m·s². The half-chord is s·√m.
+
+- Among the 5,153 fractions d/r with r ≤ 130 there are 2,300 families.
+- Circles combine only within a family. Among 1,100 circles with r ≤ 60, no pair from two
+  different families combines (this part is a numerical check, not a proof).
+- Within a family the script found 100 exact two-circle relations and 595 exact
+  three-circle relations. They are the doubling and addition rules for angles, for example
+  `2 φ(3/4) = φ(1/8)` in family 7 and `φ(3/5) + φ(5/13) + φ(33/65) = π` in family 1.
+- Family 1 (whole-number half-chords, the Pythagorean triples) also has complementary
+  pairs such as `φ(3/5) + φ(4/5) = π/2`.
+
+Stated as arcs: two circles of radius 5 with centres 3 and 4 from the line have short arcs
+that together make exactly one semicircle of radius 5. Three circles of radius 65 with
+centres 39, 25 and 33 from the line have short arcs that together make exactly one full
+circle of radius 65.
+
 ## What is and is not new here
 
-Items 1 to 4 are classical results (Lindemann–Weierstrass, Niven's theorem, and the
-arithmetic of Gaussian integers) applied to this picture. Nothing here is a new theorem.
+Items 1 to 4 and the exact relations are classical results (Lindemann–Weierstrass,
+Niven's theorem, the angle-addition formulas, and the arithmetic of Gaussian integers)
+applied to this picture. Nothing here is a new theorem.
 The repository is offered as a way to see those results in one concrete drawing and to
 test ideas about it quickly and honestly.
 
@@ -74,12 +102,14 @@ python3 -m venv .venv
 .venv/bin/python explore.py    # the six findings above, at 60 to 320 digits
 .venv/bin/python recheck.py    # the delicate checks again at 2,000 digits, plus exact proofs
 .venv/bin/python figure.py     # ratios for one sample drawing; writes shape.svg
+.venv/bin/python relations.py  # exact relations between circles, proved with integers
 ```
 
 ## Limits
 
-- The tool compares two points on the same circle only. Paths that switch from one circle
-  to another are not included yet.
+- The tool's relation finder works to 11 digits. Use `relations.py` for exact proofs.
+- The path finder gives the shortest route along the circles. Other routes between the
+  same two points are not listed.
 - "Not a fraction with a small denominator" is numerical evidence, not a proof.
 
 ## License
