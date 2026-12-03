@@ -103,7 +103,7 @@ circles that touch, and then looks for an exact polynomial that the radius satis
 | n | Outer radius found | Matches the published value | Exact description found |
 |---|---|---|---|
 | 15 | 4.521356964706164… | yes, to 60 digits | root of a degree-8 polynomial; equals `1 + sqrt(6 + 2/sqrt(5) + 4*sqrt(1 + 2/sqrt(5)))` |
-| 16 | 4.615425594873194… | yes (4.615…) | none found: a wider one-off search at 12,000 digits found no whole-number polynomial of degree up to 160 |
+| 16 | 4.615425594873194… | yes (4.615…) | root of a degree-180 polynomial, stored in `packing16_polynomial.json` |
 | 17 | 4.792033748310579… | yes (4.792…) | root of a degree-26 polynomial, given below |
 | 18 | 4.863703305156273… | yes (4.863…) | `R^4 − 4R^3 − 10R^2 + 28R + 1 = 0`, that is `1 + sqrt(2) + sqrt(6)` |
 
@@ -131,6 +131,21 @@ polynomial from the touching conditions by algebra. We have not found this polyn
 written out anywhere else. The October 2026 paper describes the same radius by a chain of
 square-root formulas instead.
 
+### The radius for 16 circles as one polynomial
+
+For 16 circles the exact description is much larger. With `x = (R − 1)^2 = 13.07130223…`,
+x is a root of a polynomial of degree 90 whose whole-number coefficients run to 69 digits.
+It cannot be factored, so R itself has degree 180. The coefficients are in
+`packing16_polynomial.json`.
+
+It was found from the first 9,000 digits of the radius and is still zero on 3,000 further
+digits. `check16.py` recomputes the radius from scratch and puts it into the polynomial.
+The same caution applies as for 17 circles: this is numerical evidence, not a derivation,
+and we have not found the polynomial written out anywhere else.
+
+The default search in `packing.py` stops at degree 30, so it reports no polynomial for
+n = 16. Smaller searches miss this one because of its size.
+
 ### What this does and does not show
 
 The method finds the best-known arrangements from scratch and recovers exact descriptions
@@ -157,6 +172,7 @@ python3 -m venv .venv
 .venv/bin/python relations.py  # exact relations between circles, proved with integers
 .venv/bin/python packing.py 15 # the method applied to packing 15 circles in a circle
 .venv/bin/python packing.py 17 # the same for 17 circles; prints the degree-26 polynomial
+.venv/bin/python check16.py    # rechecks the stored polynomial for 16 circles
 ```
 
 ## Limits
