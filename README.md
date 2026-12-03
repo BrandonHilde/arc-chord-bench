@@ -121,11 +121,11 @@ the digits published there. None is better than the record.
 | 19 | 4.8637033051562731… | 360 of 400 | 0 | degree 4 | yes |
 | 20 | 5.1223207369915283… | 293 of 400 | 1 | degree 116 (coefficients up to 45 digits) | yes |
 | 21 | 5.2523174750102422… | 344 of 400 | 2 | degree 94 (coefficients up to 36 digits) | yes |
-| 22 | 5.4397189590722134… | 153 of 400 | 0 | none of degree up to 200 | — |
-| 23 | 5.5452042225748582… | 78 of 400 | 0 | none of degree up to 200 | — |
-| 24 | 5.6516610917654367… | 177 of 400 | 2 | none of degree up to 200 | — |
-| 25 | 5.7528243308571153… | 15 of 400 | 1 | none of degree up to 200 | — |
-| 26 | 5.8281765369429493… | 117 of 400 | 2 | none of degree up to 200 | — |
+| 22 | 5.4397189590722134… | 153 of 400 | 0 | none of degree up to 256 | — |
+| 23 | 5.5452042225748582… | 78 of 400 | 0 | none of degree up to 256 | — |
+| 24 | 5.6516610917654367… | 177 of 400 | 2 | none of degree up to 256 | — |
+| 25 | 5.7528243308571153… | 15 of 400 | 1 | none of degree up to 256 | — |
+| 26 | 5.8281765369429493… | 117 of 400 | 2 | none of degree up to 256 | — |
 | 27 | 5.9063978473941545… | 148 of 400 | 0 | degree 122 (coefficients up to 51 digits) | — |
 | 28 | 6.0149380973715121… | 15 of 400 | 2 | none of degree up to 200 | — |
 | 29 | 6.1385979039781456… | 47 of 400 | 4 | none of degree up to 200 | — |
@@ -134,8 +134,8 @@ the digits published there. None is better than the record.
 The arrangements are in `packings/`, with their polynomials. The proofs are in `proofs/`.
 The polynomials for 15, 18 and 19 circles are the known formulas
 `1 + sqrt(6 + 2/sqrt(5) + 4*sqrt(1 + 2/sqrt(5)))` and `1 + sqrt(2) + sqrt(6)`.
-"None of degree up to 200" means a search at 12,000 digits found nothing; the true
-polynomial may simply be larger.
+"None of degree up to 200" (or 256) means a search at 12,000 (or 16,000) digits found
+nothing; the true polynomial may simply be larger.
 
 ### What "proved exactly" means
 
