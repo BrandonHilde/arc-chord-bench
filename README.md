@@ -164,6 +164,42 @@ exactly 2 apart. It then confirms with guaranteed bounds that every other circle
 strictly inside and every other pair strictly apart. Decimals are used only to guess the
 certificate, never to check it. A certificate with one number changed is rejected.
 
+### Checked again in Lean
+
+The folder `lean/` states the same results as theorems in Lean 4 with Mathlib. Lean is a proof
+checker: it accepts a theorem only after verifying every step down to its axioms. All the
+theorems below compile, and they depend only on Lean's three standard axioms (no `sorry`,
+no `native_decide`).
+
+`Packable r k` means: there are k points in the plane, each at distance at most `r − 1` from
+the origin and at least 2 from each other. That is, k unit circles fit without overlapping
+in a circle of radius r. It is the definition Left to Solve uses for OEIS A023393.
+
+- **Every case from 15 to 30 circles, as a decimal bound** (`lean/CirclePacking/Decimal.lean`).
+  For example `packable_22 : Packable 5.439718959073 22`. The radius is the best one known,
+  rounded up in the twelfth decimal place.
+- **The nine exact cases** (`lean/CirclePacking/Exact15.lean` … `Exact30.lean`, for
+  15, 16, 17, 18, 19, 20, 21, 27 and 30 circles). For example:
+
+  ```
+  theorem packable_17 : ∃ x : ℝ, 14.379519948326 < x ∧ x < 14.379519948327 ∧
+      75 * x ^ 13 - 4036 * x ^ 12 + … + 1157627904 * x - 201326592 = 0 ∧
+      Packable (1 + √x) 17
+  ```
+
+  In words: the polynomial has a root x in that interval, and 17 unit circles fit in the
+  circle of radius exactly `1 + √x`.
+
+The Lean files are written by two scripts from the packings and certificates in this
+repository (`lean/gen_rational.py`, `lean/gen_exact.py`). The scripts only produce numbers;
+Lean checks them. Circles that touch are checked by an exact polynomial identity. Circles
+that do not touch are checked by fractions that bracket each quantity.
+
+What the Lean theorems leave out, compared with `verify.py`: they do not say that the
+polynomial cannot be factored, that the root in the interval is the only one there, or
+which pairs of circles touch. And like everything else here, they say nothing about whether
+a smaller circle is possible.
+
 ### The radius for 17 circles as one polynomial
 
 Write `x = (R − 1)^2`, where R is the outer radius for 17 circles. Then x is a root of
@@ -211,6 +247,22 @@ python3 -m venv .venv
 .venv/bin/python identify.py packings/21_seed2026.json    # look for its exact polynomial
 .venv/bin/python certify.py packings/21_seed2026.json 6000  # write the exact certificate
 .venv/bin/python verify.py proofs/21.json                 # check the certificate exactly
+```
+
+To check the Lean theorems (needs [elan](https://github.com/leanprover/elan); the first run
+downloads Mathlib, several gigabytes):
+
+```
+cd lean
+lake exe cache get     # fetch the prebuilt Mathlib
+lake build             # checks every theorem
+```
+
+To regenerate the Lean files from the certificates:
+
+```
+.venv/bin/python lean/gen_rational.py lean/CirclePacking/Decimal.lean 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30
+.venv/bin/python lean/gen_exact.py proofs/21.json lean/CirclePacking
 ```
 
 ## Limits
