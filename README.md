@@ -92,7 +92,9 @@ The problem: fit n equal circles of radius 1 into the smallest possible outer ci
 The best arrangements known for most n were found by computer search and have never been
 proved best. A computer-assisted proof for n = 15, 16, 17, 18 and 20 was posted online in
 October 2026 ([paper and verification programs](https://nor-git.pages.dev/circle-packing/));
-as far as we know it has not yet been formally reviewed. For n = 21 and above, nothing is
+as far as we know it has not yet been formally reviewed. For n = 21 a candidate proof by
+another author was posted on 3 December 2026; our independent re-check of it, which found no
+error, is in [`optimality-21/`](optimality-21/README.md). For n = 22 and above, nothing is
 proved.
 
 The scripts here do three things for each n from 15 to 30:
@@ -150,8 +152,8 @@ established:
 So the radius of that arrangement is exactly the algebraic number described, not merely
 equal to it for thousands of digits.
 
-It does **not** establish that no better arrangement exists. For n = 21, 27 and 30 that
-question is open. Nor does it check, beyond the published digits, that the arrangement is
+It does **not** establish that no better arrangement exists. For n = 27 and 30 that
+question is open; for n = 21 see [`optimality-21/`](optimality-21/README.md). Nor does it check, beyond the published digits, that the arrangement is
 the same one as in the published record or in the October 2026 paper; the radii agree to
 every published digit and the numbers of contacts match.
 

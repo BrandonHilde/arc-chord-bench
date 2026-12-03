@@ -1,0 +1,6 @@
+touching pairs recomputed from coordinates: 26, same as the author's list
+|M| = 4.771194  |I-MJ| = 8.895e-13  |I-JM| = 1.147e-12  |M F(x)| = 4.240e-19  Lipschitz L = 16
+1. unique root z* within 1e-18 of x: certified
+2. z* is a packing: 184 non-touching pairs, smallest squared-distance surplus 0.6945 > 0
+3. local minimum on the ball of radius 1e-5: smallest multiplier 0.003358 > error bound 0.000481: certified
+radius of the packing: 1 + b*, with |b* - 4.252317475010242| <= 1e-18

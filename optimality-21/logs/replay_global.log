@@ -1,0 +1,44 @@
+initial 8 13 4666
+propagation 8 13 3000 2337
+propagation 8 13 30000 41
+propagation 8 13 300000 0
+complete 8 13 wall 72.151720458
+initial 9 12 6447
+propagation 9 12 3000 3075
+propagation 9 12 30000 187
+propagation 9 12 300000 0
+complete 9 12 wall 84.4765265
+initial 10 11 7165
+propagation 10 11 3000 2695
+propagation 10 11 30000 143
+propagation 10 11 300000 0
+complete 10 11 wall 68.825102125
+initial 11 10 6175
+old solver 11 10 10000 2253
+propagation 11 10 100000 1
+propagation 11 10 5000000 0
+complete 11 10 wall 49.24340954199997
+initial 12 9 3621
+old solver 12 9 10000 550
+old solver 12 9 100000 6
+old solver 12 9 3000000 0
+complete 12 9 wall 21.580305874999965
+      300.23 real       920.73 user         1.22 sys
+           193560576  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               18677  page reclaims
+                  30  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  28  voluntary context switches
+               65713  involuntary context switches
+      13024235765053  instructions retired
+       2890460248630  cycles elapsed
+           142525064  peak memory footprint
+exit 0

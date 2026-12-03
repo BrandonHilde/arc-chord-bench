@@ -1,0 +1,25 @@
+== build_tables
+bounds.npz generated and rationally certified
+bounds_fine.npz generated and rationally certified
+$PY -u build_tables.py  13.50s user 0.05s system 99% cpu 13.627 total
+bounds.npz rebuilt == stored: True
+bounds_fine.npz rebuilt == stored: True
+== replay_cover
+stage1 4950 46 110496
+stage2 7 1441959
+{'c': [0, 1, 2, 2, 2, 2, 2, 2], 'nodes': 643325, 'rejected': 317831, 'terminal': 3832, 'unprocessed': 0}
+{'c': [0, 2, 1, 2, 2, 2, 2, 2], 'nodes': 818421, 'rejected': 403463, 'terminal': 5748, 'unprocessed': 0}
+{'c': [0, 2, 2, 1, 2, 2, 2, 2], 'nodes': 824981, 'rejected': 406743, 'terminal': 5748, 'unprocessed': 0}
+{'c': [0, 2, 2, 2, 1, 2, 2, 2], 'nodes': 1209725, 'rejected': 597199, 'terminal': 7664, 'unprocessed': 0}
+{'c': [1, 1, 1, 2, 2, 2, 2, 2], 'nodes': 1160819, 'rejected': 572746, 'terminal': 7664, 'unprocessed': 0}
+{'c': [1, 1, 2, 1, 2, 2, 2, 2], 'nodes': 549873, 'rejected': 271105, 'terminal': 3832, 'unprocessed': 0}
+{'c': [1, 1, 2, 2, 1, 2, 2, 2], 'nodes': 592129, 'rejected': 292233, 'terminal': 3832, 'unprocessed': 0}
+unique 976 seconds 12.773531709
+$PY -u replay_cover.py  13.79s user 0.10s system 104% cpu 13.290 total
+== localize
+{'b': '42523174751/10000000000', 'eps': '1/100000000', 'factor': 33554432, 'nodes': 407302, 'inside': 596, 'terminal': 0, 'unprocessed': 0, 'angle_cache': {'hits': 34149532, 'misses': 20479, 'maxsize': None, 'currsize': 20479}, 'seconds': 10.669506042, 'targets': [['56630420085490383691/25000000000000000000', '56630420585490383691/25000000000000000000'], ['56630420085490383691/25000000000000000000', '56630420585490383691/25000000000000000000'], ['14268787450233354753/6250000000000000000', '14268787575233354753/6250000000000000000'], ['231828574404727100621/100000000000000000000', '231828576404727100621/100000000000000000000'], ['240101147427690162337/100000000000000000000', '240101149427690162337/100000000000000000000'], ['115914287202363550311/50000000000000000000', '115914288202363550311/50000000000000000000'], ['14268787450233354753/6250000000000000000', '14268787575233354753/6250000000000000000']]}
+$PY -u localize.py  10.79s user 0.08s system 99% cpu 10.881 total
+== angle_localize
+{'b_upper': '42523174751/10000000000', 'b_lower': '170092699/40000000', 'local_eps': '1/100000', 'max_coordinate_error': 2.5953819352017195e-07, 'max_angle_width': 8.17621022e-08}
+$PY -u angle_localize.py  0.51s user 0.06s system 99% cpu 0.572 total
+exit 0

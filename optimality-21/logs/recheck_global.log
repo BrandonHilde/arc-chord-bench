@@ -1,0 +1,12 @@
+RESULT 13+8: classes 4950, excluded 4943, with leaves 7, out of budget 0, nodes 712392, max stack 38, 3 s
+real 3.95
+RESULT 12+9: classes 7105, excluded 7105, with leaves 0, out of budget 0, nodes 2014697, max stack 17, 7 s
+real 7.12
+RESULT 11+10: classes 8524, excluded 8524, with leaves 0, out of budget 0, nodes 11248776, max stack 20, 26 s
+real 26.78
+RESULT 10+11: classes 8524, excluded 8524, with leaves 0, out of budget 0, nodes 21342512, max stack 22, 55 s
+real 56.29
+RESULT 9+12: classes 7105, excluded 7105, with leaves 0, out of budget 0, nodes 25621591, max stack 23, 73 s
+real 73.95
+RESULT 8+13: classes 4950, excluded 4950, with leaves 0, out of budget 0, nodes 17938848, max stack 24, 56 s
+real 56.76
