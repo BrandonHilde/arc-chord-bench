@@ -88,27 +88,81 @@ circle of radius 65.
 
 ## The same method on a packing problem
 
-`packing.py` applies the nudge-and-extrapolate method to a long-standing problem: fitting
-n equal circles of radius 1 into the smallest possible circle. The best arrangements for
-n = 15, 16, 17 and 18 were found between 1969 and 1975. For fifty years nobody could prove
-they were the best possible. A computer-assisted proof for n = 15, 16, 17, 18 and 20 was
-posted online in October 2026
-([paper and verification programs](https://nor-git.pages.dev/circle-packing/)); as far as
-we know it has not yet been formally reviewed.
+The problem: fit n equal circles of radius 1 into the smallest possible outer circle.
+The best arrangements known for most n were found by computer search and have never been
+proved best. A computer-assisted proof for n = 15, 16, 17, 18 and 20 was posted online in
+October 2026 ([paper and verification programs](https://nor-git.pages.dev/circle-packing/));
+as far as we know it has not yet been formally reviewed. For n = 21 and above, nothing is
+proved.
 
-The script starts from random arrangements, nudges the circles until no small move shrinks
-the outer circle, sharpens the best arrangement to thousands of digits using the pairs of
-circles that touch, and then looks for an exact polynomial that the radius satisfies.
+The scripts here do three things for each n from 15 to 30:
 
-| n | Outer radius found | Matches the published value | Exact description found |
-|---|---|---|---|
-| 15 | 4.521356964706164… | yes, to 60 digits | root of a degree-8 polynomial; equals `1 + sqrt(6 + 2/sqrt(5) + 4*sqrt(1 + 2/sqrt(5)))` |
-| 16 | 4.615425594873194… | yes (4.615…) | root of a degree-180 polynomial, stored in `packing16_polynomial.json` |
-| 17 | 4.792033748310579… | yes (4.792…) | root of a degree-26 polynomial, given below |
-| 18 | 4.863703305156273… | yes (4.863…) | `R^4 − 4R^3 − 10R^2 + 28R + 1 = 0`, that is `1 + sqrt(2) + sqrt(6)` |
+1. **Find.** Start from random arrangements and nudge the circles until no small move
+   shrinks the outer circle (`sweep.py`).
+2. **Describe exactly.** Sharpen the best arrangement to thousands of digits using the
+   pairs of circles that touch, then look for a whole-number polynomial that the outer
+   radius R satisfies (`identify.py`).
+3. **Prove the description.** Write every relationship between the circle centres exactly
+   in terms of R, and check all the touching conditions with whole numbers and fractions
+   only (`certify.py`, then `verify.py`).
 
-For n = 15, 29 of 400 random starts reached the best-known arrangement, the rest settled
-into worse ones, and none did better.
+### Results
+
+Every radius below agrees with the published record
+([Packomania](https://www.packomania.com/cci/cci.html), page dated 30 November 2026) to all
+the digits published there. None is better than the record.
+
+| n | Outer radius R | Starts that reached it | Loose circles | Exact polynomial for R | Proved exactly |
+|---|---|---|---|---|---|
+| 15 | 4.5213569647061642… | 29 of 400 | 0 | degree 8 | yes |
+| 16 | 4.6154255948731939… | 298 of 400 | 0 | degree 180 (coefficients up to 69 digits) | yes |
+| 17 | 4.7920337483105791… | 65 of 400 | 0 | degree 26 | yes |
+| 18 | 4.8637033051562731… | 395 of 400 | 0 | degree 4 | yes |
+| 19 | 4.8637033051562731… | 360 of 400 | 0 | degree 4 | yes |
+| 20 | 5.1223207369915283… | 293 of 400 | 1 | degree 116 (coefficients up to 45 digits) | yes |
+| 21 | 5.2523174750102422… | 344 of 400 | 2 | degree 94 (coefficients up to 36 digits) | yes |
+| 22 | 5.4397189590722134… | 153 of 400 | 0 | none of degree up to 200 | — |
+| 23 | 5.5452042225748582… | 78 of 400 | 0 | none of degree up to 200 | — |
+| 24 | 5.6516610917654367… | 177 of 400 | 2 | none of degree up to 200 | — |
+| 25 | 5.7528243308571153… | 15 of 400 | 1 | none of degree up to 200 | — |
+| 26 | 5.8281765369429493… | 117 of 400 | 2 | none of degree up to 200 | — |
+| 27 | 5.9063978473941545… | 148 of 400 | 0 | degree 122 (coefficients up to 51 digits) | — |
+| 28 | 6.0149380973715121… | 15 of 400 | 2 | none of degree up to 200 | — |
+| 29 | 6.1385979039781456… | 47 of 400 | 4 | none of degree up to 200 | — |
+| 30 | 6.1977410708792260… | 243 of 400 | 0 | degree 88 (coefficients up to 30 digits) | yes |
+
+The arrangements are in `packings/`, with their polynomials. The proofs are in `proofs/`.
+The polynomials for 15, 18 and 19 circles are the known formulas
+`1 + sqrt(6 + 2/sqrt(5) + 4*sqrt(1 + 2/sqrt(5)))` and `1 + sqrt(2) + sqrt(6)`.
+"None of degree up to 200" means a search at 12,000 digits found nothing; the true
+polynomial may simply be larger.
+
+### What "proved exactly" means
+
+For each of those rows, `verify.py` checks a certificate using whole numbers, fractions and
+intervals with guaranteed error bounds. No rounding is trusted. When it passes, this is
+established:
+
+> There is an arrangement of n unit circles, with exactly the listed pairs touching and no
+> two overlapping, inside a circle of radius R, where `(R − 1)^2` is the one root of the
+> stated polynomial in a stated tiny interval, and that polynomial cannot be factored.
+
+So the radius of that arrangement is exactly the algebraic number described, not merely
+equal to it for thousands of digits.
+
+It does **not** establish that no better arrangement exists. For n = 21 and 30 that
+question is open. Nor does it check, beyond the published digits, that the arrangement is
+the same one as in the published record or in the October 2026 paper; the radii agree to
+every published digit and the numbers of contacts match.
+
+How the proof works, briefly: any arrangement of points in a plane is captured by the
+inner products between the points. The certificate gives each inner product as an exact
+expression in `x = (R − 1)^2`. The verifier confirms, by exact algebra modulo the
+polynomial, that these expressions really do come from points in a plane, that the wall
+circles sit at distance exactly `R − 1` from the centre, and that touching circles are
+exactly 2 apart. It then confirms with guaranteed bounds that every other circle is
+strictly inside and every other pair strictly apart. Decimals are used only to guess the
+certificate, never to check it. A certificate with one number changed is rejected.
 
 ### The radius for 17 circles as one polynomial
 
@@ -121,37 +175,19 @@ Write `x = (R − 1)^2`, where R is the outer radius for 17 circles. Then x is a
 ```
 
 with `x = 14.37951994…`. This polynomial cannot be factored, so 13 is the true degree of x
-and 26 is the true degree of R.
+and 26 is the true degree of R. The larger polynomials (16, 20, 21, 27 and 30 circles) are
+in the files.
 
-How sure is this? Run at 3,000 digits (`packing.py 17 400 30 3000`), the polynomial was
-found from the first 2,250 digits of the radius and then checked against 750 further digits
-it had never seen; it is zero on all of them. That
-is overwhelming numerical evidence, but it is not a proof: a proof would derive the
-polynomial from the touching conditions by algebra. We have not found this polynomial
-written out anywhere else. The October 2026 paper describes the same radius by a chain of
-square-root formulas instead.
-
-### The radius for 16 circles as one polynomial
-
-For 16 circles the exact description is much larger. With `x = (R − 1)^2 = 13.07130223…`,
-x is a root of a polynomial of degree 90 whose whole-number coefficients run to 69 digits.
-It cannot be factored, so R itself has degree 180. The coefficients are in
-`packing16_polynomial.json`.
-
-It was found from the first 9,000 digits of the radius and is still zero on 3,000 further
-digits. `check16.py` recomputes the radius from scratch and puts it into the polynomial.
-The same caution applies as for 17 circles: this is numerical evidence, not a derivation,
-and we have not found the polynomial written out anywhere else.
-
-The default search in `packing.py` stops at degree 30, so it reports no polynomial for
-n = 16. Smaller searches miss this one because of its size.
+We have not found the polynomials for 16, 17, 20, 21, 27 or 30 circles written out anywhere
+else. The October 2026 paper describes the radii for 16, 17 and 20 by chains of square-root
+formulas instead. Our search of the literature was brief, so they may exist somewhere we
+did not look.
 
 ### What this does and does not show
 
-The method finds the best-known arrangements from scratch and recovers exact descriptions
-of them, and it gives evidence that nothing better is nearby. It cannot prove that nothing
-better exists. That is a different kind of work, and it is what the October 2026 paper
-claims to have done.
+The method finds the best-known arrangements from scratch, describes them exactly, and in
+eight cases proves the description. It gives evidence that nothing better is nearby. It
+cannot prove that nothing better exists. That is a different kind of work.
 
 ## What is and is not new here
 
@@ -170,9 +206,11 @@ python3 -m venv .venv
 .venv/bin/python recheck.py    # the delicate checks again at 2,000 digits, plus exact proofs
 .venv/bin/python figure.py     # ratios for one sample drawing; writes shape.svg
 .venv/bin/python relations.py  # exact relations between circles, proved with integers
-.venv/bin/python packing.py 15 # the method applied to packing 15 circles in a circle
-.venv/bin/python packing.py 17 # the same for 17 circles; prints the degree-26 polynomial
-.venv/bin/python check16.py    # rechecks the stored polynomial for 16 circles
+.venv/bin/python packing.py 15 # the method applied to packing 15 circles, start to finish
+.venv/bin/python sweep.py 21                              # find the best packing of 21 circles
+.venv/bin/python identify.py packings/21_seed2026.json    # look for its exact polynomial
+.venv/bin/python certify.py packings/21_seed2026.json 6000  # write the exact certificate
+.venv/bin/python verify.py proofs/21.json                 # check the certificate exactly
 ```
 
 ## Limits
