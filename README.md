@@ -126,7 +126,7 @@ the digits published there. None is better than the record.
 | 24 | 5.6516610917654367… | 177 of 400 | 2 | none of degree up to 256 | — |
 | 25 | 5.7528243308571153… | 15 of 400 | 1 | none of degree up to 256 | — |
 | 26 | 5.8281765369429493… | 117 of 400 | 2 | none of degree up to 256 | — |
-| 27 | 5.9063978473941545… | 148 of 400 | 0 | degree 122 (coefficients up to 51 digits) | — |
+| 27 | 5.9063978473941545… | 148 of 400 | 0 | degree 122 (coefficients up to 51 digits) | yes |
 | 28 | 6.0149380973715121… | 15 of 400 | 2 | none of degree up to 200 | — |
 | 29 | 6.1385979039781456… | 47 of 400 | 4 | none of degree up to 200 | — |
 | 30 | 6.1977410708792260… | 243 of 400 | 0 | degree 88 (coefficients up to 30 digits) | yes |
@@ -150,7 +150,7 @@ established:
 So the radius of that arrangement is exactly the algebraic number described, not merely
 equal to it for thousands of digits.
 
-It does **not** establish that no better arrangement exists. For n = 21 and 30 that
+It does **not** establish that no better arrangement exists. For n = 21, 27 and 30 that
 question is open. Nor does it check, beyond the published digits, that the arrangement is
 the same one as in the published record or in the October 2026 paper; the radii agree to
 every published digit and the numbers of contacts match.
@@ -186,7 +186,7 @@ did not look.
 ### What this does and does not show
 
 The method finds the best-known arrangements from scratch, describes them exactly, and in
-eight cases proves the description. It gives evidence that nothing better is nearby. It
+nine cases proves the description. It gives evidence that nothing better is nearby. It
 cannot prove that nothing better exists. That is a different kind of work.
 
 ## What is and is not new here

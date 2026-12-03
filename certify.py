@@ -17,6 +17,7 @@ import pickle
 import sys
 import time
 from fractions import Fraction
+from math import gcd
 
 import flint
 import mpmath as mp
@@ -65,14 +66,18 @@ B = flint.fmpz_mat([row[:degree] + [row[-1]] for row in reduced])
 w = (B * B.transpose()).solve(flint.fmpz_mat([[row[-1]] for row in reduced]))
 weights = [(int(w[i, 0].p), int(w[i, 0].q)) for i in range(degree)]
 unimodular = [row[:degree] for row in reduced]
-denominators = [1]                                # denominators that have worked so far, tried first
+denominators = [1]                                # denominators that have worked; their common multiple is tried first
 
 
 def express(text):
     h = mp.mpf(text)
     if abs(h) < mp.mpf(10) ** (-(digits - 100)):          # an inner product that is exactly zero
         return ["0"] * degree
-    for D in denominators + [D for D in range(2, 2000) if D not in denominators]:
+    common = 1
+    for D in denominators:
+        common = common * D // gcd(common, D)
+    candidates = [1, common] + [common * m for m in range(2, 60)] + list(range(2, 2000))
+    for D in candidates:
         H = int(mp.nint(scale * h * D))
         y = [(2 * H * p + q) // (2 * q) for p, q in weights]
         a = [sum(y[i] * unimodular[i][k] for i in range(degree)) for k in range(degree)]
