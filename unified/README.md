@@ -8,7 +8,10 @@ Short version:
 - There is one rule that every packing of every size obeys, and it is built from one function.
 - Used in its simplest form, by hand, it gives the exact best radius for 2 to 9 circles and a lower
   bound within about 5% of the best known radius for 10 to 30 circles.
-- Lean now checks the general facts and the exact best radius for 2 to 9 circles
+- The rule is an exact test, and that is now proved in Lean for every n at once: n circles fit
+  exactly when distances from the middle can be chosen so that every loop obeys the rule
+  (`packable_iff_loops` in `lean/CirclePacking/Loops.lean`).
+- Lean also checks the general facts and the exact best radius for 2 to 9 circles
   (`lean/CirclePacking/Unified.lean`).
 - There is no single formula for the best radius. The rule explains why: each n settles into its own
   pattern of loops, and the patterns do not repeat in a regular way.
@@ -43,6 +46,32 @@ Three special cases of the same function do most of the work:
 α is the angle whose chord is 2 on a circle of radius b. So the first case of the rule, for a ring of
 n circles on the wall, is "n chords of length 2 whose arcs make up the whole circle", which gives
 `R = 1 + 1/sin(π/n)`. This is the arc-and-chord comparison that the rest of this repository is about.
+
+## The rule is the whole problem
+
+The rule is not only something every packing obeys. It decides exactly which packings exist.
+
+**Theorem** (`packable_iff_loops`, proved in Lean for every n and every b). n unit circles fit in a
+circle of radius `1 + b` exactly when numbers `ρ_1, …, ρ_n` between 0 and b can be chosen so that
+every closed loop through 1, …, n satisfies
+
+    (sum of θ(ρ_i, ρ_j) over the steps i → j of the loop)  ≤  2π × (number of steps that go backwards).
+
+Here `ρ_1, …, ρ_n` are the distances of the centres from the middle, listed in the order the centres
+appear going round. A loop is any closed walk through the indices; a step from a later index to an
+earlier one has passed the starting direction, so it earns a full turn. If `ρ_i + ρ_j < 2` the two
+circles cannot both be there, and θ is set to a value that makes the two-step loop fail.
+
+So the 2n coordinates of a packing can be replaced by n distances, and all of the geometry by one
+inequality per loop. The proof has two parts:
+
+1. Two centres at distances r and s, with directions Δ apart, are at least 2 apart exactly when
+   `θ(r, s) ≤ Δ ≤ 2π − θ(r, s)` (`polar_iff`).
+2. A system of inequalities `c(u, v) ≤ x_v − x_u` has a solution exactly when no closed loop has a
+   positive total (`exists_potential`, by removing one unknown at a time).
+
+What the theorem does not do: it does not say which distances to choose. Finding them, or showing
+none exist, is the search described below.
 
 ## Three general facts and a bound
 
@@ -132,7 +161,8 @@ in general.
 
 ## Checked in Lean
 
-`lean/CirclePacking/Unified.lean` (Lean 4 with Mathlib, no `sorry`, standard axioms only):
+`lean/CirclePacking/Unified.lean` and `lean/CirclePacking/Loops.lean` (Lean 4 with Mathlib, no
+`sorry`, standard axioms only):
 
 | theorem | statement |
 |---|---|
@@ -145,6 +175,9 @@ in general.
 | `packable_eight_iff` | 8 circles fit exactly when `r ≥ 1 + 1/sin(π/7)` |
 | `angle_budget` | arcs round the middle that do not overlap have half-widths adding up to at most π (the core of fact 3) |
 | `packable_nine_iff` | 9 circles fit exactly when `r ≥ 1 + 1/sin(π/8)` |
+| `exists_potential` (`Loops.lean`) | inequalities `c(u,v) ≤ x_v − x_u` can be solved when no loop has a positive total |
+| `polar_iff` (`Loops.lean`) | two centres are at least 2 apart exactly when their directions differ by at least θ either way round |
+| `packable_iff_loops` (`Loops.lean`) | the exact loop test above, for every n |
 
 The nine-circle proof follows the bound above: at most 7 circles fit on the wall, at most 2 can be
 off it, those 2 are between 0.9 and 1.1 from the middle, and the arcs they block leave no room for 7.
@@ -159,7 +192,9 @@ Not new:
 
 - The best radii for 2 to 9 circles (Pirl, 1969, and earlier for the smallest cases).
 - Pushing out, the wall count and the angle budget. They are used in the computer proofs posted in
-  2026 for 15 to 22 circles (see the main README), and the exact loop test is described there.
+  2026 for 15 to 22 circles (see the main README).
+- The exact loop test as a piece of mathematics. Those proofs rest on it, and solving difference
+  inequalities by looking for positive loops is a standard method. What we add is the formal proof.
 
 Ours, as far as we know:
 

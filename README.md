@@ -98,8 +98,8 @@ error, is in [`optimality-21/`](optimality-21/README.md). The same author posted
 proof for n = 22 the same day, fixing the radius to 50 digits; our re-check, which again found no
 error, is in [`optimality-22/`](optimality-22/README.md). For n = 23 and above, nothing is proved.
 
-A single rule that covers every n, the general facts behind it, and Lean proofs of the exact best
-radius for 2 to 9 circles are in [`unified/`](unified/README.md).
+A single rule that covers every n, a Lean proof that it is an exact test for every n, and Lean
+proofs of the exact best radius for 2 to 9 circles are in [`unified/`](unified/README.md).
 
 The scripts here do three things for each n from 15 to 30:
 
