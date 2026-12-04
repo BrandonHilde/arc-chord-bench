@@ -8,7 +8,7 @@ Short version:
 - There is one rule that every packing of every size obeys, and it is built from one function.
 - Used in its simplest form, by hand, it gives the exact best radius for 2 to 9 circles and a lower
   bound within about 5% of the best known radius for 10 to 30 circles.
-- Lean now checks the general facts and the exact best radius for 2 to 8 circles
+- Lean now checks the general facts and the exact best radius for 2 to 9 circles
   (`lean/CirclePacking/Unified.lean`).
 - There is no single formula for the best radius. The rule explains why: each n settles into its own
   pattern of loops, and the patterns do not repeat in a regular way.
@@ -143,8 +143,15 @@ in general.
 | `packable_iff_ring` | for 2 ≤ n ≤ 6: n circles fit in radius r exactly when `r ≥ 1 + 1/sin(π/n)` |
 | `packable_seven_iff` | 7 circles fit exactly when `r ≥ 3` |
 | `packable_eight_iff` | 8 circles fit exactly when `r ≥ 1 + 1/sin(π/7)` |
+| `angle_budget` | arcs round the middle that do not overlap have half-widths adding up to at most π (the core of fact 3) |
+| `packable_nine_iff` | 9 circles fit exactly when `r ≥ 1 + 1/sin(π/8)` |
 
-Not yet in Lean: the angle budget (fact 3), and with it 9 circles.
+The nine-circle proof follows the bound above: at most 7 circles fit on the wall, at most 2 can be
+off it, those 2 are between 0.9 and 1.1 from the middle, and the arcs they block leave no room for 7.
+
+Not yet in Lean: fact 3 in its general form with `h(r)`, and anything from 10 circles on. Ten is
+where the inner circles first form a loop of their own, so it needs a case analysis that the
+earlier ones do not.
 
 ## What is new here, and what is not
 

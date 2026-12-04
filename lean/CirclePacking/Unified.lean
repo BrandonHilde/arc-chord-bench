@@ -11,8 +11,9 @@ Write `b = r - 1` for the largest distance a centre can have from the middle.
   centre is on the wall, or at the middle, or closer than `b - 4/b` to the middle.
 * `wall_count`: centres on the wall each need an angle `2 arcsin (1/b)`, so at most
   `π / arcsin (1/b)` of them fit.
-* `ring_lower_bound`, `seven_lower_bound`: the classical best radii for 2 to 7 circles are lower
-  bounds, as corollaries of the three facts above.
+* `angle_budget`: arcs round the middle that do not overlap have total length at most a full turn.
+* `packable_iff_ring`, `packable_seven_iff`, `packable_eight_iff`, `packable_nine_iff`: the best
+  radius for 2 to 9 circles, as consequences of the facts above.
 -/
 
 namespace CirclePacking
@@ -580,5 +581,294 @@ theorem packable_eight_iff {r : ℝ} : Packable r 8 ↔ 1 + 1 / sin (π / 7) ≤
   have e : (1 : ℝ) + 1 / sin (π / ((7 : ℕ) : ℝ)) = 1 + 1 / sin (π / 7) := by norm_num
   rw [e] at h7
   exact h7.mono h
+
+/-! ## The angle budget, and nine circles -/
+
+/-- Weighted version of `spread_of_sep`: if directions `i` and `j` are at least `w i + w j` apart,
+the first and last of them are at least `2 Σ w - w i - w j` apart. -/
+theorem spread_weighted {ι : Type*} [DecidableEq ι] (a w : ι → ℝ) :
+    ∀ (n : ℕ) (s : Finset ι), s.card = n + 1 →
+      (∀ i ∈ s, ∀ j ∈ s, i ≠ j → w i + w j ≤ |a i - a j|) →
+      ∃ i ∈ s, ∃ j ∈ s, 2 * ∑ l ∈ s, w l - w i - w j ≤ a j - a i := by
+  intro n
+  induction n with
+  | zero =>
+    intro s hs _
+    obtain ⟨i, rfl⟩ := Finset.card_eq_one.mp hs
+    refine ⟨i, Finset.mem_singleton_self i, i, Finset.mem_singleton_self i, ?_⟩
+    rw [Finset.sum_singleton]; linarith
+  | succ n ih =>
+    intro s hs hsep
+    have hne : s.Nonempty := Finset.card_pos.mp (by omega)
+    obtain ⟨t, ht, hmax⟩ := Finset.exists_max_image s a hne
+    have hcard : (s.erase t).card = n + 1 := by
+      rw [Finset.card_erase_of_mem ht]; omega
+    obtain ⟨i, hi, j, hj, hij⟩ := ih (s.erase t) hcard
+      (fun i hi j hj h => hsep i (Finset.mem_of_mem_erase hi) j (Finset.mem_of_mem_erase hj) h)
+    refine ⟨i, Finset.mem_of_mem_erase hi, t, ht, ?_⟩
+    have hjt : j ≠ t := Finset.ne_of_mem_erase hj
+    have h1 := hsep t ht j (Finset.mem_of_mem_erase hj) (Ne.symm hjt)
+    have h2 := hmax j (Finset.mem_of_mem_erase hj)
+    rw [abs_of_nonneg (by linarith)] at h1
+    have h3 := Finset.add_sum_erase s w ht
+    linarith
+
+/-- The angle budget. Give each direction `a i` an arc of half-width `w i`. If the arcs do not
+overlap, measured either way round the circle, their half-widths add up to at most `π`. -/
+theorem angle_budget {ι : Type*} [DecidableEq ι] (a w : ι → ℝ) (s : Finset ι)
+    (hw : ∀ i ∈ s, w i ≤ π)
+    (hsep : ∀ i ∈ s, ∀ j ∈ s, i ≠ j →
+      w i + w j ≤ |a i - a j| ∧ |a i - a j| ≤ 2 * π - (w i + w j)) :
+    ∑ l ∈ s, w l ≤ π := by
+  rcases Nat.eq_zero_or_pos s.card with h0 | hpos
+  · rw [Finset.card_eq_zero.mp h0, Finset.sum_empty]; exact pi_pos.le
+  obtain ⟨n, hn⟩ : ∃ n, s.card = n + 1 := ⟨s.card - 1, by omega⟩
+  obtain ⟨i, hi, j, hj, hij⟩ := spread_weighted a w n s hn
+    (fun i hi j hj h => (hsep i hi j hj h).1)
+  by_cases hji : j = i
+  · subst hji
+    have := hw j hj
+    simp only [sub_self] at hij
+    linarith
+  · have h4 := (hsep j hj i hi hji).2
+    have h5 := le_abs_self (a j - a i)
+    linarith
+
+/-- Two directions in `(-π, π]` whose difference has cosine at most `cos β` are at least `β` apart,
+measured either way round. -/
+theorem angle_sep_gen {β : ℝ} (hβ : β ≤ π) {a₁ a₂ : ℝ} (h₁ : -π < a₁) (h₁' : a₁ ≤ π)
+    (h₂ : -π < a₂) (h₂' : a₂ ≤ π) (hcos : cos (a₁ - a₂) ≤ cos β) :
+    β ≤ |a₁ - a₂| ∧ |a₁ - a₂| ≤ 2 * π - β := by
+  have hd : cos |a₁ - a₂| ≤ cos β := by rw [cos_abs]; exact hcos
+  have hd0 : 0 ≤ |a₁ - a₂| := abs_nonneg _
+  have hd2 : |a₁ - a₂| < 2 * π := by rw [abs_lt]; constructor <;> linarith
+  constructor
+  · by_contra hlt
+    push Not at hlt
+    have := cos_lt_cos_of_nonneg_of_le_pi hd0 hβ hlt
+    linarith
+  · by_contra hlt
+    push Not at hlt
+    have h := cos_lt_cos_of_nonneg_of_le_pi (x := 2 * π - |a₁ - a₂|) (y := β)
+      (by linarith) hβ (by linarith)
+    rw [cos_two_pi_sub] at h
+    linarith
+
+/-- The cosine law for two centres at least `2` apart, seen from the middle. -/
+theorem cos_ang_le {p p' : Pt} (hp : 0 < ‖p‖) (hp' : 0 < ‖p'‖) (hd : 2 ≤ dist p p') :
+    2 * ‖p‖ * ‖p'‖ * cos (ang p - ang p') ≤ ‖p‖ ^ 2 + ‖p'‖ ^ 2 - 4 := by
+  obtain ⟨hx, hy, -, -⟩ := ang_spec hp rfl
+  obtain ⟨hx', hy', -, -⟩ := ang_spec hp' rfl
+  have h : (2 : ℝ) ^ 2 ≤ dist p p' ^ 2 := pow_le_pow_left₀ (by norm_num) hd 2
+  rw [dist_sq_pt, hx, hy, hx', hy'] at h
+  rw [cos_sub]
+  have e1 := sin_sq_add_cos_sq (ang p)
+  have e2 := sin_sq_add_cos_sq (ang p')
+  have key : (‖p‖ * cos (ang p) - ‖p'‖ * cos (ang p')) ^ 2
+      + (‖p‖ * sin (ang p) - ‖p'‖ * sin (ang p')) ^ 2
+      = ‖p‖ ^ 2 + ‖p'‖ ^ 2
+        - 2 * ‖p‖ * ‖p'‖ * (cos (ang p) * cos (ang p') + sin (ang p) * sin (ang p')) := by
+    linear_combination ‖p‖ ^ 2 * e1 + ‖p'‖ ^ 2 * e2
+  linarith
+
+/-- Three centres pairwise at least `2` apart cannot all be closer than `2/√3` to the middle. -/
+theorem three_close {p₁ p₂ p₃ : Pt} (h₁ : ‖p₁‖ ^ 2 < 4 / 3) (h₂ : ‖p₂‖ ^ 2 < 4 / 3)
+    (h₃ : ‖p₃‖ ^ 2 < 4 / 3) (d₁₂ : 2 ≤ dist p₁ p₂) (d₁₃ : 2 ≤ dist p₁ p₃)
+    (d₂₃ : 2 ≤ dist p₂ p₃) : False := by
+  have a := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) d₁₂ 2
+  have b := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) d₁₃ 2
+  have c := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) d₂₃ 2
+  rw [dist_sq_pt] at a b c
+  rw [norm_sq_pt] at h₁ h₂ h₃
+  nlinarith [sq_nonneg (p₁ 0 + p₂ 0 + p₃ 0), sq_nonneg (p₁ 1 + p₂ 1 + p₃ 1)]
+
+theorem sin_pi_div_eight_gt : (0.382 : ℝ) < sin (π / 8) := by
+  have h1 := pi_gt_d2
+  have h2 := pi_lt_d2
+  have hx0 : 0 < π / 8 := by positivity
+  have hx1 : π / 8 ≤ 0.39375 := by linarith
+  have h3 := sin_gt_sub_cube hx0
+  have h4 : (π / 8) ^ 3 ≤ (0.39375 : ℝ) ^ 3 := pow_le_pow_left₀ hx0.le hx1 3
+  have h5 : (0.39375 : ℝ) ^ 3 ≤ 0.0611 := by norm_num
+  linarith
+
+theorem cos_pi_div_five_ge : (0.8 : ℝ) ≤ cos (π / 5) := by
+  have h2 := pi_lt_d2
+  have hx0 : 0 ≤ π / 5 := by positivity
+  have hx1 : π / 5 ≤ 0.63 := by linarith
+  have h3 := one_sub_sq_div_two_le_cos (x := π / 5)
+  have h4 : (π / 5) ^ 2 ≤ (0.63 : ℝ) ^ 2 := pow_le_pow_left₀ hx0 hx1 2
+  have h5 : (0.63 : ℝ) ^ 2 = 0.3969 := by norm_num
+  rw [h5] at h4
+  linarith
+
+/-- Nine unit circles need an outer circle of radius at least `1 + 1 / sin (π/8)`. With a smaller
+one, at most seven circles fit on the wall; the other two are between `0.9` and `1.1` from the
+middle, and each then blocks too much of the wall for seven circles to fit there. -/
+theorem nine_lower_bound {r : ℝ} (h : Packable r 9) : 1 + 1 / sin (π / 8) ≤ r := by
+  by_contra hlt
+  push Not at hlt
+  have hs := sin_pi_div_eight_gt
+  have hs0 : 0 < sin (π / 8) := by linarith
+  have hb1 : 1 ≤ r - 1 := by
+    obtain ⟨c, h1, h2⟩ := h
+    have hd := h2 0 1 (by decide)
+    have := dist_le_norm_add_norm (c 0) (c 1)
+    linarith [h1 0, h1 1]
+  have hb0 : 0 < r - 1 := by linarith
+  have hbs : (r - 1) * sin (π / 8) < 1 := by
+    have h : r - 1 < 1 / sin (π / 8) := by linarith
+    rwa [lt_div_iff₀ hs0] at h
+  have hb262 : r - 1 < 2.62 := by nlinarith
+  have h' : Packable ((r - 1) + 1) 9 := by simpa using h
+  obtain ⟨c, h1, h2, h3⟩ := h'.normalize hb0
+  have ht0 : (0 : ℝ) ≤ 1 / (r - 1) := by positivity
+  have ht1 : 1 / (r - 1) ≤ 1 := by rw [div_le_one hb0]; exact hb1
+  have hA : π / 8 < arcsin (1 / (r - 1)) := by
+    by_contra hle
+    push Not at hle
+    have h := sin_le_sin_of_le_of_le_pi_div_two
+      (by linarith [arcsin_nonneg.mpr ht0, pi_pos]) (by linarith [pi_pos]) hle
+    rw [sin_arcsin (by linarith) ht1, div_le_iff₀ hb0] at h
+    linarith
+  classical
+  -- circles off the wall are closer than 1.1 to the middle
+  have hsmall : ∀ i, ¬ ‖c i‖ = r - 1 → ‖c i‖ < 1.1 := by
+    intro i hne
+    rcases h3 i with h | h | h
+    · exact absurd h hne
+    · rw [h, norm_zero]; norm_num
+    · nlinarith [norm_nonneg (c i), mul_pos hb0 (sub_pos.mpr hb262)]
+  -- at most seven on the wall
+  have hW := wall_count hb1 c (Finset.univ.filter fun i => ‖c i‖ = r - 1)
+    (fun i hi => (Finset.mem_filter.mp hi).2) h2
+  have hWcard : (Finset.univ.filter fun i => ‖c i‖ = r - 1).card ≤ 7 := by
+    by_contra hgt
+    push Not at hgt
+    have h8 : (8 : ℝ) ≤ (Finset.univ.filter fun i => ‖c i‖ = r - 1).card := by exact_mod_cast hgt
+    have hA0 : 0 ≤ arcsin (1 / (r - 1)) := arcsin_nonneg.mpr ht0
+    have := mul_le_mul_of_nonneg_right h8 hA0
+    linarith [pi_pos]
+  have hsplit := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin 9)))
+    (fun i => ‖c i‖ = r - 1)
+  rw [Finset.card_univ, Fintype.card_fin] at hsplit
+  -- at most two off the wall
+  have hCcard : (Finset.univ.filter fun i => ¬ ‖c i‖ = r - 1).card ≤ 2 := by
+    by_contra hgt
+    push Not at hgt
+    obtain ⟨i, hi, j, hj, k, hk, hij, hik, hjk⟩ := Finset.two_lt_card.mp hgt
+    have hi' := hsmall i (Finset.mem_filter.mp hi).2
+    have hj' := hsmall j (Finset.mem_filter.mp hj).2
+    have hk' := hsmall k (Finset.mem_filter.mp hk).2
+    exact three_close (by nlinarith [norm_nonneg (c i)]) (by nlinarith [norm_nonneg (c j)])
+      (by nlinarith [norm_nonneg (c k)]) (h2 i j hij) (h2 i k hik) (h2 j k hjk)
+  have hC2 : (Finset.univ.filter fun i => ¬ ‖c i‖ = r - 1).card = 2 := by omega
+  have hW7 : (Finset.univ.filter fun i => ‖c i‖ = r - 1).card = 7 := by omega
+  -- the two circles off the wall are farther than 0.9 from the middle
+  have hbig : ∀ i, ¬ ‖c i‖ = r - 1 → 0.9 < ‖c i‖ := by
+    intro i hne
+    obtain ⟨x, y, hxy, hset⟩ := Finset.card_eq_two.mp hC2
+    have hi : i ∈ ({x, y} : Finset (Fin 9)) := by
+      rw [← hset]; exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hne⟩
+    have hx : ¬ ‖c x‖ = r - 1 := by
+      have : x ∈ (Finset.univ.filter fun i => ¬ ‖c i‖ = r - 1) := by rw [hset]; simp
+      exact (Finset.mem_filter.mp this).2
+    have hy : ¬ ‖c y‖ = r - 1 := by
+      have : y ∈ (Finset.univ.filter fun i => ¬ ‖c i‖ = r - 1) := by rw [hset]; simp
+      exact (Finset.mem_filter.mp this).2
+    obtain ⟨j, hj, hji⟩ : ∃ j, ¬ ‖c j‖ = r - 1 ∧ j ≠ i := by
+      rcases Finset.mem_insert.mp hi with hix | hi2
+      · exact ⟨y, hy, fun h => hxy (hix.symm.trans h.symm)⟩
+      · rw [Finset.mem_singleton] at hi2
+        exact ⟨x, hx, fun h => hxy (h.trans hi2)⟩
+    have := dist_le_norm_add_norm (c i) (c j)
+    linarith [h2 i j (Ne.symm hji), hsmall j hj]
+  have hc5 := cos_pi_div_five_ge
+  -- a wall circle and an inner circle are at least π/5 apart in direction
+  have hwc : ∀ i j, ‖c i‖ = r - 1 → ¬ ‖c j‖ = r - 1 →
+      π / 5 ≤ |ang (c i) - ang (c j)| ∧ |ang (c i) - ang (c j)| ≤ 2 * π - π / 5 := by
+    intro i j hi hj
+    have hρ1 := hbig j hj
+    have hρ2 := hsmall j hj
+    have hpi : 0 < ‖c i‖ := by rw [hi]; exact hb0
+    have hpj : 0 < ‖c j‖ := by linarith
+    have hij : i ≠ j := fun h => hj (h ▸ hi)
+    obtain ⟨-, -, l1, u1⟩ := ang_spec hpi rfl
+    obtain ⟨-, -, l2, u2⟩ := ang_spec hpj rfl
+    have hc := cos_ang_le hpi hpj (h2 i j hij)
+    rw [hi] at hc
+    apply angle_sep_gen (by linarith [pi_pos]) l1 u1 l2 u2
+    have hprod : 0 < 2 * (r - 1) * ‖c j‖ := by positivity
+    have hpoly : (r - 1) ^ 2 + ‖c j‖ ^ 2 - 4 ≤ 0.8 * (2 * (r - 1) * ‖c j‖) := by
+      nlinarith [mul_nonneg (sub_nonneg.mpr hb1) (sub_nonneg.mpr hb262.le),
+        mul_nonneg (sub_nonneg.mpr hρ1.le) (sub_nonneg.mpr hρ2.le),
+        mul_nonneg (sub_nonneg.mpr hb1) (sub_nonneg.mpr hρ1.le),
+        mul_nonneg (sub_nonneg.mpr hb1) (sub_nonneg.mpr hρ2.le),
+        mul_nonneg (sub_nonneg.mpr hb262.le) (sub_nonneg.mpr hρ1.le),
+        mul_nonneg (sub_nonneg.mpr hb262.le) (sub_nonneg.mpr hρ2.le)]
+    have hcos : cos (ang (c i) - ang (c j)) ≤ 0.8 := by
+      by_contra hgt
+      push Not at hgt
+      have := mul_lt_mul_of_pos_left hgt hprod
+      linarith
+    linarith
+  have hbud : ∑ l : Fin 9, (if ‖c l‖ = r - 1 then π / 8 else 3 * π / 40) ≤ π := by
+    apply angle_budget (fun i => ang (c i))
+    · intro i _
+      split_ifs <;> linarith [pi_pos]
+    · intro i _ j _ hij
+      by_cases hi : ‖c i‖ = r - 1
+      · by_cases hj : ‖c j‖ = r - 1
+        · simp only [if_pos hi, if_pos hj]
+          obtain ⟨-, -, l1, u1⟩ := ang_spec hb0 hi
+          obtain ⟨-, -, l2, u2⟩ := ang_spec hb0 hj
+          have hc := cos_ang_le (by rw [hi]; exact hb0) (by rw [hj]; exact hb0) (h2 i j hij)
+          rw [hi, hj] at hc
+          have hb2 : 0 < (r - 1) ^ 2 := by positivity
+          have hcos : cos (ang (c i) - ang (c j)) ≤ 1 - 2 / (r - 1) ^ 2 := by
+            have e3 : 1 - 2 / (r - 1) ^ 2 = ((r - 1) ^ 2 - 2) / (r - 1) ^ 2 := by field_simp
+            rw [e3, le_div_iff₀ hb2]
+            nlinarith
+          have := angle_sep hb1 l1 u1 l2 u2 hcos
+          constructor <;> linarith [this.1, this.2]
+        · simp only [if_pos hi, if_neg hj]
+          have := hwc i j hi hj
+          constructor <;> linarith [this.1, this.2, pi_pos]
+      · by_cases hj : ‖c j‖ = r - 1
+        · simp only [if_neg hi, if_pos hj]
+          have := hwc j i hj hi
+          rw [abs_sub_comm] at this
+          constructor <;> linarith [this.1, this.2, pi_pos]
+        · simp only [if_neg hi, if_neg hj]
+          have hρi1 := hbig i hi
+          have hρi2 := hsmall i hi
+          have hρj1 := hbig j hj
+          have hρj2 := hsmall j hj
+          have hpi : 0 < ‖c i‖ := by linarith
+          have hpj : 0 < ‖c j‖ := by linarith
+          obtain ⟨-, -, l1, u1⟩ := ang_spec hpi rfl
+          obtain ⟨-, -, l2, u2⟩ := ang_spec hpj rfl
+          have hc := cos_ang_le hpi hpj (h2 i j hij)
+          have hprod : 0 < 2 * ‖c i‖ * ‖c j‖ := by positivity
+          have hcos : cos (ang (c i) - ang (c j)) ≤ cos (π / 2) := by
+            rw [cos_pi_div_two]
+            by_contra hgt
+            push Not at hgt
+            have := mul_pos hprod hgt
+            nlinarith
+          have := angle_sep_gen (by linarith [pi_pos]) l1 u1 l2 u2 hcos
+          constructor <;> linarith [this.1, this.2, pi_pos]
+  rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const, hW7, hC2] at hbud
+  simp only [nsmul_eq_mul] at hbud
+  push_cast at hbud
+  linarith [pi_pos]
+
+/-- Nine unit circles fit in radius `r` exactly when `r ≥ 1 + 1 / sin (π/8)`. -/
+theorem packable_nine_iff {r : ℝ} : Packable r 9 ↔ 1 + 1 / sin (π / 8) ≤ r := by
+  refine ⟨nine_lower_bound, fun h => ?_⟩
+  have h8 := ring_centre_packable (m := 8) (by norm_num)
+  have e : (1 : ℝ) + 1 / sin (π / ((8 : ℕ) : ℝ)) = 1 + 1 / sin (π / 8) := by norm_num
+  rw [e] at h8
+  exact h8.mono h
 
 end CirclePacking
