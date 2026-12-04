@@ -1,0 +1,6 @@
+class 11344 [0, 2, 1, 2, 2, 1, 1, 2, 2]: grid 300: undecided boxes 5321
+  class 11344 all level 1: grid 4800: tables for 980 points built (0 s)
+  class 11344 all level 1: grid 4800: hull widths [64, 96, 80, 80, 80, 96, 64, 672, 240] -> 980 points, nodes 541, undecided boxes 41  (0 s)
+  class 11344 all level 2: grid 76800: tables for 361 points built (0 s)
+  class 11344 all level 2: grid 76800: hull widths [16, 32, 48, 48, 48, 32, 32, 64, 32] -> 361 points, nodes 1, undecided boxes 0  (0 s)
+RESULT class 11344 all: grid 76800, undecided boxes 0  -> class part EXCLUDED

@@ -1,0 +1,10 @@
+my two hulls are exact mirror images: True;  their hull lies inside mine: True
+iteration 0 max width 6.047687306754886e-05 null RHS 2.116307423817363e-07
+iteration 1 max width 2.659969429301223e-05 null RHS 1.0279584026432302e-08
+iteration 2 max width 1.6929711211514074e-06 null RHS 2.5105752221452798e-11
+iteration 3 max width 4.134730877865479e-09 null RHS 1.4922821619987779e-16
+iteration 4 max width 2.4576778577587468e-14 null RHS 5.272029902593908e-27
+iteration 5 max width 8.682641585484328e-25 null RHS 6.57642535081666e-48
+iteration 6 max width 1.0830883983935635e-45 null RHS -3.6488190403693376e-51
+EXCLUDED at R = 5.43971895907221345548572088220456245009053985410225 (conditional on supplied coverage).
+lower-bound certificate on my hull: PASSED

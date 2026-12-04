@@ -1,0 +1,28 @@
+class 14392 [0, 1, 1, 2, 0, 2, 2, 1, 2, 1]: grid 300: undecided boxes 14
+  class 14392 all level 1: grid 4800: tables for 311 points built (0 s)
+  class 14392 all level 1: grid 4800: hull widths [48, 32, 32, 48, 16, 48, 16, 16, 16, 32] -> 311 points, nodes 1, undecided boxes 0  (0 s)
+RESULT class 14392 all: grid 4800, undecided boxes 0  -> class part EXCLUDED
+class 14480 [0, 1, 1, 2, 1, 1, 2, 1, 2, 1]: grid 300: undecided boxes 347
+  class 14480 all level 1: grid 4800: tables for 549 points built (0 s)
+  class 14480 all level 1: grid 4800: hull widths [64, 64, 32, 48, 32, 192, 32, 32, 32, 48] -> 549 points, nodes 1, undecided boxes 0  (0 s)
+RESULT class 14480 all: grid 4800, undecided boxes 0  -> class part EXCLUDED
+class 14514 [0, 1, 1, 2, 2, 0, 1, 2, 2, 1]: grid 300: undecided boxes 14
+  class 14514 all level 1: grid 4800: tables for 565 points built (0 s)
+  class 14514 all level 1: grid 4800: hull widths [192, 32, 96, 64, 64, 32, 32, 32, 48, 80] -> 565 points, nodes 13, undecided boxes 0  (0 s)
+RESULT class 14514 all: grid 4800, undecided boxes 0  -> class part EXCLUDED
+class 14522 [0, 1, 1, 2, 2, 0, 2, 1, 2, 1]: grid 300: undecided boxes 3510
+  class 14522 all level 1LL: grid 4800: tables for 629 points built (0 s)
+  class 14522 all level 1LL: grid 4800: hull widths [64, 144, 80, 128, 64, 32, 144, 48, 32, 96] -> 629 points, nodes 79, undecided boxes 0  (0 s)
+  class 14522 all level 1LR: grid 4800: tables for 3075 points built (0 s)
+  class 14522 all level 1LR: grid 4800: hull widths [64, 160, 96, 96, 64, 2784, 2656, 32, 32, 96] -> 3075 points, nodes 21, undecided boxes 0  (0 s)
+  class 14522 all level 1R: grid 4800: tables for 773 points built (0 s)
+  class 14522 all level 1R: grid 4800: hull widths [240, 80, 128, 176, 112, 32, 80, 32, 48, 112] -> 773 points, nodes 47, undecided boxes 0  (0 s)
+RESULT class 14522 all: grid 4800, undecided boxes 0  -> class part EXCLUDED
+class 14533 [0, 1, 1, 2, 2, 1, 0, 2, 2, 1]: grid 300: undecided boxes 14
+  class 14533 all level 1: grid 4800: tables for 565 points built (0 s)
+  class 14533 all level 1: grid 4800: hull widths [192, 32, 96, 64, 64, 32, 32, 32, 48, 80] -> 565 points, nodes 13, undecided boxes 0  (0 s)
+RESULT class 14533 all: grid 4800, undecided boxes 0  -> class part EXCLUDED
+class 14539 [0, 1, 1, 2, 2, 1, 1, 1, 2, 1]: grid 300: undecided boxes 4253
+  class 14539 all level 1: grid 4800: tables for 1061 points built (0 s)
+  class 14539 all level 1: grid 4800: hull widths [256, 176, 192, 224, 128, 64, 176, 48, 64, 176] -> 1061 points, nodes 337, undecided boxes 0  (0 s)
+RESULT class 14539 all: grid 4800, undecided boxes 0  -> class part EXCLUDED

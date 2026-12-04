@@ -1,0 +1,13 @@
+RESULT 2+20: classes 11, excluded 11, with leaves 0, out of budget 0, nodes 156263, max stack 18, 4 s
+RESULT 3+19: classes 40, excluded 40, with leaves 0, out of budget 0, nodes 509650, max stack 18, 3 s
+RESULT 4+18: classes 195, excluded 195, with leaves 0, out of budget 0, nodes 2170507, max stack 19, 9 s
+RESULT 5+17: classes 621, excluded 621, with leaves 0, out of budget 0, nodes 7099741, max stack 21, 29 s
+RESULT 6+16: classes 1782, excluded 1782, with leaves 0, out of budget 0, nodes 39589308, max stack 26, 156 s
+RESULT 7+15: classes 3936, excluded 3936, with leaves 0, out of budget 0, nodes 189787192, max stack 30, 761 s
+RESULT 8+14: classes 7440, excluded 7440, with leaves 0, out of budget 0, nodes 410766032, max stack 29, 1577 s
+RESULT 9+13: classes 11410, excluded 11410, with leaves 0, out of budget 0, nodes 483279270, max stack 32, 1623 s
+RESULT 10+12: classes 14938, excluded 14938, with leaves 0, out of budget 0, nodes 396599132, max stack 36, 1144 s
+RESULT 11+11: classes 16159, excluded 16159, with leaves 0, out of budget 0, nodes 202447985, max stack 35, 557 s
+RESULT 12+10: classes 14938, excluded 14932, with leaves 6, out of budget 0, nodes 59145836, max stack 52, 140 s
+surviving 13+9 classes: 11344 [0,2,1,2,2,1,1,2,2] and 11405 [1,1,1,2,2,1,1,2,2]
+RESULT 13+9: classes 11410, excluded 11408, with leaves 2, out of budget 0, nodes 3648052, max stack 45, 13 s

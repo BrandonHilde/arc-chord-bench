@@ -1,0 +1,15 @@
+class 11405 [1, 1, 1, 2, 2, 1, 1, 2, 2]: grid 300: undecided boxes 18094
+  class 11405 A (r1<r2) level 1: grid 4800: tables for 996 points built (0 s)
+  class 11405 A (r1<r2) level 1: grid 4800: hull widths [112, 96, 64, 80, 80, 96, 80, 672, 240] -> 996 points, nodes 21297, undecided boxes 7385  (0 s)
+  class 11405 A (r1<r2) level 2: grid 76800: tables for 1224 points built (0 s)
+  class 11405 A (r1<r2) level 2: grid 76800: hull widths [96, 112, 64, 112, 96, 112, 64, 368, 192] -> 1224 points, nodes 47881, undecided boxes 16258  (0 s)
+  class 11405 A (r1<r2) level 3: grid 1228800: tables for 1321 points built (0 s)
+  class 11405 A (r1<r2) level 3: grid 1228800: hull widths [96, 144, 80, 112, 80, 128, 80, 384, 208] -> 1321 points, nodes 30805, undecided boxes 10765  (0 s)
+RESULT class 11405 A (r1<r2): grid 1228800, undecided boxes 10765, hull lo [854289, 175529, 847483, 849244, 860928, 519217, 1101758, 882707, 875542] hi [854294, 175538, 847488, 849251, 860933, 519225, 1101763, 882728, 875553]
+  class 11405 B (r1>r2) level 1: grid 4800: tables for 996 points built (0 s)
+  class 11405 B (r1>r2) level 1: grid 4800: hull widths [80, 64, 96, 112, 240, 672, 80, 96, 80] -> 996 points, nodes 22121, undecided boxes 7385  (0 s)
+  class 11405 B (r1>r2) level 2: grid 76800: tables for 1224 points built (0 s)
+  class 11405 B (r1>r2) level 2: grid 76800: hull widths [112, 64, 112, 96, 192, 368, 64, 112, 96] -> 1224 points, nodes 48789, undecided boxes 16258  (0 s)
+  class 11405 B (r1>r2) level 3: grid 1228800: tables for 1321 points built (0 s)
+  class 11405 B (r1>r2) level 3: grid 1228800: hull widths [112, 80, 144, 96, 208, 384, 80, 128, 80] -> 1321 points, nodes 32979, undecided boxes 10765  (0 s)
+RESULT class 11405 B (r1>r2): grid 1228800, undecided boxes 10765, hull lo [849244, 847483, 175529, 854289, 875542, 882707, 1101758, 519217, 860928] hi [849251, 847488, 175538, 854294, 875553, 882728, 1101763, 519225, 860933]
