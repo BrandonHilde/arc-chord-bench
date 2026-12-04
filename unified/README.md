@@ -73,6 +73,46 @@ inequality per loop. The proof has two parts:
 What the theorem does not do: it does not say which distances to choose. Finding them, or showing
 none exist, is the search described below.
 
+## A consequence for every best packing: a tight loop
+
+**Statement.** Take n ≥ 2 circles packed in the smallest possible outer circle, and list them in
+order round the middle. Then some loop through at least two of them, including at least one circle
+on the wall, obeys the rule with exact equality. Along that loop each circle touches the next, or
+lies in exactly the same direction from the middle, at least 2 farther out or farther in.
+
+So every best packing, for every n, contains a closed chain of circles going round the middle that
+is held shut and includes a wall circle. This is the general fact behind the observation further
+down that the outer ring of the known packings closes up.
+
+**Proof** (on paper; not yet checked in Lean). Let b be the smallest value and `ρ` the distances.
+Suppose every loop with at least two circles that passes through a wall circle had a strictly
+negative total. A loop total is the sum of the totals of loops that visit no circle twice, and there
+are finitely many of those, so it is enough to look at them. No wall circle i has `ρ_i + ρ_j = 2`
+with another circle j, because then the two-step loop i → j → i would total exactly zero. Away from
+that case θ is continuous. So lower the distance of every wall circle from b to b − ε and leave the
+others alone: for small ε the loops through wall circles stay negative, the loops that avoid them do
+not change, and every distance is at most b − ε. By the theorem above the circles then fit in radius
+`1 + b − ε`, which contradicts the choice of b. So some such loop totals exactly zero. In a packing
+each step of a loop asks for at most the angle actually there, and the actual angles of a loop add up
+to the full turns it earns; a total of zero forces equality at every step, which means touching, or
+the same direction when θ = 0. ∎
+
+This is the loop form of a standard fact (a best packing cannot be loosened), so we do not claim it
+is new. It needs the smallest radius to exist, which follows from compactness.
+
+## Going in one layer: peel and wrap
+
+Two general statements relate a packing to a smaller one. Both are proved in Lean for every n
+(`lean/CirclePacking/Shells.lean`).
+
+- **Peel** (`Packable.peel`). If n circles fit in radius `1 + b` with b ≥ 2, then `n = m + k`, where m
+  circles fit on the wall (`m α ≤ 2π`) and k circles fit in radius `1 + b − 4/b`.
+- **Wrap** (`Packable.wrap`). If k circles fit in radius `b − 1` and a ring of m circles fits on a
+  circle of radius b (`b sin(π/m) ≥ 1`), then `k + m` circles fit in radius `1 + b`.
+
+So going in by one layer, the radius drops by at least `4/b` and at most 2. Peel on its own is a
+weak bound for larger n; the angle budget below is what makes it sharp for small n.
+
 ## Three general facts and a bound
 
 1. **Pushing out.** A centre at distance at least `q = b − 4/b` from the middle can be moved straight
@@ -161,7 +201,7 @@ in general.
 
 ## Checked in Lean
 
-`lean/CirclePacking/Unified.lean` and `lean/CirclePacking/Loops.lean` (Lean 4 with Mathlib, no
+`Unified.lean`, `Loops.lean` and `Shells.lean` in `lean/CirclePacking/` (Lean 4 with Mathlib, no
 `sorry`, standard axioms only):
 
 | theorem | statement |
@@ -178,11 +218,13 @@ in general.
 | `exists_potential` (`Loops.lean`) | inequalities `c(u,v) ≤ x_v − x_u` can be solved when no loop has a positive total |
 | `polar_iff` (`Loops.lean`) | two centres are at least 2 apart exactly when their directions differ by at least θ either way round |
 | `packable_iff_loops` (`Loops.lean`) | the exact loop test above, for every n |
+| `Packable.peel`, `Packable.wrap` (`Shells.lean`) | going in or out by one layer, for every n |
 
 The nine-circle proof follows the bound above: at most 7 circles fit on the wall, at most 2 can be
 off it, those 2 are between 0.9 and 1.1 from the middle, and the arcs they block leave no room for 7.
 
-Not yet in Lean: fact 3 in its general form with `h(r)`, and anything from 10 circles on. Ten is
+Not yet in Lean: the tight-loop statement, fact 3 in its general form with `h(r)`, and the best
+radius for anything from 10 circles on. Ten is
 where the inner circles first form a loop of their own, so it needs a case analysis that the
 earlier ones do not.
 
