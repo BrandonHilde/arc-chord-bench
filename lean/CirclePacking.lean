@@ -21,3 +21,5 @@ import CirclePacking.TurningAngles
 import CirclePacking.TurningCount
 import CirclePacking.TurningLeaf
 import CirclePacking.TurningWaste
+import CirclePacking.TurningTriangle
+import CirclePacking.TurningLines
