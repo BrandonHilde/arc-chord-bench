@@ -2,22 +2,25 @@
 
 **Question** (S. Baader, L. Studer, R. Züst, [arXiv:1904.07824](https://arxiv.org/abs/1904.07824), Question 3): can the distortion of an
 n-sphere embedded in Euclidean space be √2, or even smaller? *Distortion* is the largest value of distance along the surface ÷ straight
-distance over all pairs of points. The best examples in that paper, the regular simplexes, have √(2 + 2/n), which is above √2 for every n.
+distance over all pairs of points. The best
+high-dimensional examples in that paper, the regular simplexes, have √(2 + 2/n), which is above √2 for every n.
 
 **Theorem.** For 0 < ε < 1 let S = S(N, ε) be the convex surface in R^N given by |x₊|² + ε|x₋|² = 1. Here x₊ is x with its negative
-coordinates set to 0, and x₋ = (−x)₊. Then for each ε, as N grows, the distortion of S has upper limit at most √1.93 + 2√ε.
-In particular, **for every n ≥ 2·10¹⁷ there is a convex n-sphere in R^(n+1) with distortion below 1.4 < √2 = 1.4142.**
+coordinates set to 0, and x₋ = (−x)₊. Then for each ε, as N grows, the distortion of S has upper limit at most √1.95 + 2√ε.
+In particular, **for every n ≥ 2·10²⁰ there is a convex n-sphere in R^(n+1) with distortion below 1.4 < √2 = 1.4142.**
 
 So the answer to the question is yes. The shape is a long ellipsoid-like body, short in every positive coordinate direction and long in every
-negative one. The size 2·10¹⁷ comes from the method. Numerical searches with rounded simplexes suggest that dimension 8 or less is enough.
+negative one. The size 2·10²⁰ comes from the method. Numerical searches suggest that S(N, ε) itself is below √2 from about N = 14, and that rounded
+simplexes get there by about dimension 8.
 
-*Status: complete written proof. One inequality in two variables is checked by computer with interval arithmetic (`highdim.c`). Not
-reviewed by a mathematician. We found no earlier answer in the literature, but cannot be certain there is none.*
+*Status: complete written proof using only exact fractions; `fractions_check.py` confirms the arithmetic. Checked by separate AI reviews, not by a
+mathematician. We found no
+earlier answer in the literature, but cannot be certain there is none.*
 
 ## 1. Three basic facts
 
-Write G(x) = |x₊|² + ε|x₋|² = Σ γ(xᵢ), with γ(s) = s² for s ≥ 0 and εs² for s < 0. √G is convex, so K = {G ≤ 1} is a convex body with 0
-inside it, and S = ∂K is a topological (N−1)-sphere. On S, |x| ≤ 1/√ε. Write d for distance along S.
+Write G(x) = |x₊|² + ε|x₋|² = Σ γ(xᵢ), with γ(s) = s² for s ≥ 0 and εs² for s < 0. √G is convex (it is the length of the vector with entries
+max(xᵢ, −√ε xᵢ) ≥ 0), so K = {G ≤ 1} is a convex body with 0 inside it, and S = ∂K is a topological (N−1)-sphere. On S, |x| ≤ 1/√ε. Write d for distance along S.
 
 **Fact 1.** If a curve from p to q (both on S) stays in {G ≥ 1}, then d(p, q) ≤ its length. (The nearest-point map onto the convex body K does
 not increase lengths, and it sends the outside of K to S.)
@@ -33,29 +36,48 @@ n(p)·n(q) ≥ 0, which holds since |v(p) − v(q)| ≤ ℓ < √ε ≤ |v(p)|. 
 
 ## 2. The recipe
 
-On 0 ≤ t ≤ 1 let φ = 2t² for t ≤ ½ and 1 − 2(1 − t)² after, and
+Time t runs from 0 to 1, and u = 1 − t. Let φ = 2t² for t ≤ ½ and 1 − 2u² after, so φ(1−t) = 1 − φ(t). Let
 
-    ω = πφ/2,    ψ = 1 − (1 − φ)²,    r(t) = ((t − 0.3)/0.7)² for t ≥ 0.3 and 0 before,    r̃(t) = r(1 − t).
+    ψ = 1 − (1−φ)²,    r = ((t − 0.3)/0.7)² for t ≥ 0.3 and 0 before,    r̃(t) = r(1−t),    a = (11/6)u − ½u³.
 
-For ρ in (0, 1] and c in [0, 1] let Λ² = 1 − ψ + ψρ², N² = cos²ω + ρ² sin²ω + 2ρc sin ω cos ω, f = Λ cos ω / N, g = Λ sin ω / N.
-All of these are Lipschitz, f goes from 1 to 0, and g from 0 to 1.
+For 0 ≤ δ ≤ 1 let
 
-**Lemma (computer-checked).** For all ρ in (0, 1] and c in [0, 1], each of these is at most 1.93:
+    f = (1−φ)·(1 + δφ(½ + ½δ − ⅓δφ)),    g(t) = f(1−t).
 
-    P1 = ((1+ρ)²/4) ∫ ψ′²/Λ²,      P2 = (ρ(1+c)/2) ∫ Λ²ω′²/N⁴,
-    XA = ∫ (√f (√r)′ − √r (√f)′)²,      XB = ∫ (√g (√r̃)′ − √r̃ (√g)′)².
+These are piecewise polynomials. f goes from 1 to 0 and g from 0 to 1. Everything below is exact arithmetic.
 
-Also ∫ r′² = 40/21 < 1.93, and ∫ ψ′² = P1 at ρ = 1. The largest of these numbers is about 1.9098, at ρ = 1, c = 0. Since
-f′r′ = 4 √f (√f)′ √r (√r)′, expanding the squares gives
+| | Statement, for all 0 ≤ δ ≤ 1 | |
+|---|---|---|
+| (a) | ∫r′² = 40/21 and ∫ψ′² = 172/105 | both < 1.95 |
+| (b) | ∫f′² = ∫g′² = 4/3 + (46/315)δ² + (32/315)δ³ + (1649/41580)δ⁴ | ≤ 1.6207 |
+| (c) | ∫f′² + (1−δ)∫f′g′ = (4/3)δ + (16/105)δ² + (62/315)δ³ − (32/945)δ⁴ − (389/13860)δ⁵ | ≤ 1.95 δ |
+| (d) | −∫f′r′ + ∫((√r·a)′)² = 218/245 + (37729/183750)δ + (1237382/9646875)δ² + 39148781/54000000 | ≤ 1.9484 |
+| (e) | f ≥ 1 − φ, and f ≤ a² where t ≥ 0.3 | |
+| (f) | f² + g² + 2(1−δ)fg ≥ 1 | |
 
-    XA = −∫ f′r′ + ∫ ((√(f r))′)²,      XB = −∫ g′r̃′ + ∫ ((√(g r̃))′)².                                   (1)
+*Proof of (e), (f).* f grows with δ, so for f ≤ a² take δ = 1. For t ≥ ½ and w = u² ≤ ¼, a² ≥ f says (11/6 − w/2)² ≥ (2/3)(5 − 2w − 4w²), that is
+1/36 − w/2 + (35/12)w² ≥ 0, which has negative discriminant. For 0.3 ≤ t ≤ ½ it is a polynomial inequality in t, checked by the script. For (f) put
+m = φ(1−φ) ≤ ¼. Expanding, the left side minus 1 is
+
+    2δ²m · { (1−δ)/6 + m[ ½(1 + ⅔δ)² − ⅔δ − δ(¼(1+δ)² − (δ/6)(1+δ) + δ²m/9) ] },
+
+and the square bracket is at least 1/36 (checked by the script), so everything is ≥ 0. ∎
+
+**Consequence of (e), (f).** If P, R are vectors with |P| ≥ |R| and P·R = (1−δ)|P||R|, then
+
+    |fP + gR|² ≥ (1−ψ)|P|² + ψ|R|².                                                                          (1)
+
+If P = 0 then R = 0 and this is clear. Otherwise, with ρ = |R|/|P| ≤ 1, the difference divided by |P|² is A₀ + A₁ρ + A₂ρ², where A₀ = f² − (1−φ)² ≥ 0 and A₁ = 2(1−δ)fg ≥ 0. So it is at least
+ρ²(A₀ + A₁ + A₂) = ρ²(f² + 2(1−δ)fg + g² − 1) ≥ 0. Also, by (b) and (c),
+
+    ∫|f′P + g′R|² = |P|²[ (1−ρ)²∫f′² + 2ρ(∫f′² + (1−δ)∫f′g′) ] ≤ 1.95 |P|²[ (1−ρ)² + 2ρδ ] = 1.95 |P − R|².     (2)
 
 ## 3. Main step: an unused direction
 
-**Proposition.** Let p, q be on S with p_j = q_j = 0 for some j. Then d(p, q) ≤ (√1.93 + 2√ε)|p − q|.
+**Proposition.** Let p, q be on S with p_j = q_j = 0 for some j. Then d(p, q) ≤ (√1.95 + 2√ε)|p − q|.
 
-*Proof.* By continuity (Fact 2) we may assume p₊, q₊ ≠ 0, and by symmetry α = |p₊| ≥ |q₊| = ρα. Let c be the cosine of the angle between p₊ and q₊,
-so 0 ≤ c ≤ 1, and ℓ = |p − q|. Sort the coordinates i ≠ j:
+*Proof.* By symmetry we may assume |p₊| ≥ |q₊|. If q₊ ≠ 0, let 1 − δ be the cosine of the angle between p₊ and q₊, which is between 0 and 1.
+If q₊ = 0, let δ = 1. Either way p₊·q₊ = (1−δ)|p₊||q₊|. Let ℓ = |p − q|, which we may assume is not 0. Sort the coordinates i ≠ j:
 
 | Set | Signs | Recipe yᵢ(t) |
 |---|---|---|
@@ -64,29 +86,28 @@ so 0 ≤ c ≤ 1, and ℓ = |p − q|. Sort the coordinates i ≠ j:
 | B | pᵢ < 0 < qᵢ | qᵢg − \|pᵢ\|r̃ |
 | M | pᵢ ≤ 0, qᵢ ≤ 0, not both 0 | −(1−ψ)\|pᵢ\| − ψ\|qᵢ\| |
 
-Put X_A = Σ_A pᵢ|qᵢ|, X_B = Σ_B |pᵢ|qᵢ, Q = f r X_A + g r̃ X_B, and y_j = √(εℓ² + 2Q). The full path has three parts. First raise coordinate j from 0 to √ε ℓ,
-standing at p. Then follow y(t). Then lower coordinate j to 0, standing at q. The first and last parts have total length 2√ε ℓ and are outside K.
+Put X_A = Σ_A pᵢ|qᵢ| and X_B = Σ_B |pᵢ|qᵢ. Let k₁ = a√r and k₂(t) = k₁(1−t), and y_j = √(εℓ² + 2X_A k₁² + 2X_B k₂²). The full path has three parts. First raise
+coordinate j from 0 to √ε ℓ, standing at p. Then follow y(t). Then lower coordinate j to 0, standing at q. The first and last parts have total length 2√ε ℓ and are
+outside K.
 
-*The path stays outside K.* The vector p₊f + q₊g has squared length α²Λ² = (1−ψ)|p₊|² + ψ|q₊|², by the choice of N. Fact 3 with a = pᵢf, b = |qᵢ|r on A, and
-similarly on B, gives
+*The path stays outside K.* Use Fact 3 with a = pᵢf, b = |qᵢ|r on A, and similarly on B. With (1) for P = p₊, R = q₊ this gives
 
-    G(y) ≥ α²Λ² + ε[ Σ_A qᵢ²r² + Σ_B pᵢ²r̃² + Σ_M ((1−ψ)|pᵢ| + ψ|qᵢ|)² ] − 2Q + y_j².
+    G(y) ≥ (1−ψ)|p₊|² + ψ|q₊|² + ε[ Σ_A qᵢ²r² + Σ_B pᵢ²r̃² + Σ_M ((1−ψ)|pᵢ| + ψ|qᵢ|)² ] − 2X_A f r − 2X_B g r̃ + y_j².
 
-Subtract this from 1 = (1−ψ)G(p) + ψG(q) = α²Λ² + ε[(1−ψ)|p₋|² + ψ|q₋|²]:
+By (e), f r ≤ k₁² and g r̃ ≤ k₂². Subtract from 1 = (1−ψ)G(p) + ψG(q):
 
-    1 − G(y) ≤ 2Q − y_j² + ε[ Σ_A qᵢ²(ψ − r²) + Σ_B pᵢ²(1 − ψ − r̃²) + Σ_M ψ(1−ψ)(|pᵢ| − |qᵢ|)² ] ≤ 2Q − y_j² + εℓ² = 0.
+    1 − G(y) ≤ −εℓ² + ε[ Σ_A qᵢ²(ψ − r²) + Σ_B pᵢ²(1 − ψ − r̃²) + Σ_M ψ(1−ψ)(|pᵢ| − |qᵢ|)² ] ≤ 0.
 
-*Its length.* The middle part has length at most (∫|y′|²)^½. Add up the pieces of ∫|y′|².
+*Its length.* The middle part has length at most (∫|y′|²)^½. The pieces of ∫|y′|² are:
 
-- **p₊f + q₊g** has length αΛ and turns through an angle χ with χ′ = ρ√(1−c²) ω′/N². So its share is α²∫(Λ′² + Λ²χ′²) = α²[(1−ρ)²P1 + 2ρ(1−c)P2], at most
-  1.93 α²[(1−ρ)² + 2ρ(1−c)] = 1.93 |p₊ − q₊|².
-- **New negative parts** add Σ_A qᵢ²∫r′² + Σ_B pᵢ²∫r̃′² − 2X_A∫f′r′ − 2X_B∫g′r̃′.
-- **M** adds Σ_M (pᵢ − qᵢ)²∫ψ′².
-- **Coordinate j:** |y_j′| ≤ |(√(2Q))′|, and (√(u² + w²))′² ≤ u′² + w′². So it adds at most 2X_A∫((√(f r))′)² + 2X_B∫((√(g r̃))′)².
+- **p₊f + q₊g:** at most 1.95 |p₊ − q₊|² by (2).
+- **New negative parts:** Σ_A qᵢ²∫r′² + Σ_B pᵢ²∫r̃′² − 2X_A∫f′r′ − 2X_B∫g′r̃′.
+- **M:** Σ_M (pᵢ − qᵢ)²∫ψ′².
+- **Coordinate j:** at most 2X_A∫k₁′² + 2X_B∫k₂′², because the length of a vector changes no faster than the vector.
 
-By (1) and the Lemma the total is at most
+Reversing time turns the B terms into the A terms. By (a) and (d) the total is at most
 
-    1.93 [ |p₊ − q₊|² + Σ_A qᵢ² + Σ_B pᵢ² + 2X_A + 2X_B + Σ_M (pᵢ − qᵢ)² ] = 1.93 ℓ².   ∎
+    1.95 [ |p₊ − q₊|² + Σ_A qᵢ² + Σ_B pᵢ² + 2X_A + 2X_B + Σ_M (pᵢ − qᵢ)² ] = 1.95 ℓ².   ∎
 
 ## 4. End of the proof
 
@@ -94,18 +115,13 @@ Take any p, q on S with ℓ = |p − q|. If ℓ ≤ √ε/2, Fact 2 gives d ≤ 
 p_j² + q_j² ≤ σ² = 2/(εN). Set that coordinate to 0 and rescale to return to S, giving p°, q°. Each point moves at most η = σ + σ²/√ε if σ² ≤ ½, so by Fact 2 at most
 1.25η along S if η ≤ √ε/2. By the Proposition,
 
-    d(p, q) ≤ 2.5η + (√1.93 + 2√ε)(ℓ + 2η).
+    d(p, q) ≤ 2.5η + (√1.95 + 2√ε)(ℓ + 2η).
 
-For fixed ε, η → 0 as N → ∞ while ℓ > √ε/2, which proves the limit. With ε = 10⁻⁵ and N ≥ 2·10¹⁷: σ ≤ 10⁻⁶ and η ≤ 1.001·10⁻⁶. The ratio is
-at most 1.38925 + 0.00633 + 0.0034 < 1.3990.   ∎
+For fixed ε, η → 0 as N → ∞ while ℓ > √ε/2, which proves the limit. With ε = 10⁻⁶ and N ≥ 2·10²⁰: σ ≤ 10⁻⁷ and η ≤ 1.0001·10⁻⁷. The ratio is at most
+1.39643 + 0.002 + 0.00106 < 1.3995.   ∎
 
-## 5. The computer check
+## 5. Checks
 
-`highdim.c` covers ρ in [0, 1], c in [0, 1] with 423 boxes. For each it bounds the four integrals from above with interval arithmetic, each operation widened outwards.
-It relies on the C library's sine and cosine being accurate to a few units in the last place. The last sliver, u = 1 − t < δ = 5·10⁻⁵, is bounded by hand.
-There 1 − φ = 2u² =: κ, and κ ≤ cos ω ≤ πκ/2, Λ²/N² ≤ 1/sin²ω, Λ² ≥ κ², N² ≥ 2ρ sin ω cos ω. This gives integrands of at most 64u² for P1, 10.1 for P2, and 60/0.49 for XA. XB has none there.
-
-`attack.py` tests the proof in a different way. It builds the actual path on the actual surface for random pairs, hill-climbs to make it as long as possible, and checks
-both claims of the Proposition. For ε from 10⁻² to 10⁻⁶ the path never entered K and never passed the allowed length.
-
-Run both with `sh run_highdim.sh`.
+- `fractions_check.py` recomputes every integral in section 2 with exact fractions, and proves each inequality with exact arithmetic.
+- `attack.py` tests the Proposition directly. It builds the actual path on the actual surface for random pairs, and hill-climbs to make it as long as
+  possible. A quarter of the points have no positive coordinate. For ε from 10⁻² to 10⁻⁶ the path never entered K and never passed the allowed length.
