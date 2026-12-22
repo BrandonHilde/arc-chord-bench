@@ -62,8 +62,6 @@ lemma ang_swap {p x y : ℂ} (h : ang p x y ≠ π) : ang p y x = -ang p x y := 
 /-- Angles along a triangle, seen from `p`. -/
 noncomputable def around (p x y w : ℂ) : ℝ := ang p x y + ang p y w + ang p w x
 
-lemma around_rot (p x y w : ℂ) : around p y w x = around p x y w := by unfold around; ring
-
 lemma around_int {p x y w : ℂ} (hx : x ≠ p) (hy : y ≠ p) (hw : w ≠ p) :
     ∃ k : ℤ, around p x y w = 2 * π * k := by
   have hx' := sub_ne_zero.2 hx

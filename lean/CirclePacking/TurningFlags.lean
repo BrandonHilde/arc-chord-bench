@@ -27,8 +27,6 @@ def nsq (a : ℂ) : ℝ := a.re ^ 2 + a.im ^ 2
 lemma nsq_eq (a : ℂ) : nsq a = ‖a‖ ^ 2 := by rw [Complex.sq_norm, Complex.normSq_apply, nsq]; ring
 lemma nsq_nonneg (a : ℂ) : 0 ≤ nsq a := by unfold nsq; positivity
 lemma nsq_pos {a : ℂ} (h : a ≠ 0) : 0 < nsq a := by rw [nsq_eq]; positivity
-lemma norm_le_iff {a b : ℂ} : ‖a‖ ≤ ‖b‖ ↔ nsq a ≤ nsq b := by
-  rw [nsq_eq, nsq_eq]; exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).symm
 lemma norm_eq_iff {a b : ℂ} : ‖a‖ = ‖b‖ ↔ nsq a = nsq b := by
   rw [nsq_eq, nsq_eq]; exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).symm
 lemma norm_lt_two {a : ℂ} : ‖a‖ < 2 ↔ nsq a < 4 := by
@@ -62,9 +60,6 @@ lemma ctr_y (x y : ℂ) (s : ℝ) : nsq (y - ctr x y s) = nsq (x - ctr x y s) :=
 lemma ctr_pow (x y z : ℂ) (s : ℝ) : nsq (z - ctr x y s) =
     nsq (x - ctr x y s) + (dt (z - x) (z - y) + 2 * s * crs (y - x) (z - x)) := by
   simp only [nsq, ctr, dt, crs, Complex.sub_re, Complex.sub_im]; ring
-
-lemma ctr_swap (x y : ℂ) (s : ℝ) : ctr y x (-s) = ctr x y s := by
-  apply Complex.ext <;> simp only [ctr] <;> ring
 
 lemma ctr_side (x y : ℂ) (s : ℝ) : crs (y - x) (ctr x y s - x) = -s * nsq (y - x) := by
   simp only [nsq, ctr, crs, Complex.sub_re, Complex.sub_im]; ring

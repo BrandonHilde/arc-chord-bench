@@ -101,9 +101,9 @@ error, is in [`optimality-22/`](optimality-22/README.md). For n = 23 and above, 
 A single rule that covers every n, a Lean proof that it is an exact test for every n, and Lean
 proofs of the exact best radius for 2 to 9 circles are in [`unified/`](unified/README.md).
 
-A limit for all large n at once is in [`turning/`](turning/README.md): a round wall turns and a honeycomb does not, so every
-large packing in a circle loses at least 3.9% of the edge bonus in the classical limit. The whole theorem is proved in Lean
-(`turning_bound`). It has not been reviewed by a mathematician, and it beats the classical limit only from about a billion circles on.
+A limit for every n from 108 on is in [`turning/`](turning/README.md): a round wall turns and a honeycomb does not, so a packing in
+a circle loses part of the edge bonus in the classical limit, close to 3.9% of it when n is large. This beats the classical limit
+(Oler, 1961) for every n ≥ 108. The whole theorem is proved in Lean (`turning_bound`). It has not been reviewed by a mathematician.
 
 The scripts here do three things for each n from 15 to 30:
 

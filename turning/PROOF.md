@@ -1,9 +1,13 @@
 # Proof: a round wall always wastes a fixed share of its edge bonus
 
-Status: written 21 December 2026. The theorem is proved in Lean with C = 2000 and every b ≥ 0
-(`turning_bound` in `lean/CirclePacking/TurningTheorem.lean`). The Lean proof follows the plan below but takes another route in
-sections 2, 4 and 7; section 11 says where. The text below was checked line by line by a second reader (an AI model), who found one
-gap, now filled (the two cases under "Witness"). Not peer reviewed by a mathematician.
+Status: written 21 and 22 December 2026. The theorem is proved in Lean in a stronger form with explicit numbers
+(`turning_bound` in `lean/CirclePacking/TurningTheorem.lean`): for every b ≥ 10,
+
+    N(b) ≤ π b² / (2√3) + (π/2) b + 1 − ε (b − 10).
+
+Sections 1–9 prove the theorem for large b with an unspecified constant. They were checked line by line by a second reader (an AI
+model), who found one gap, now filled (the two cases under "Witness"). Section 11 says where the Lean proof takes another route,
+and section 12 how it gets the explicit numbers. Not peer reviewed by a mathematician.
 
 ## Statement
 
@@ -208,8 +212,7 @@ without a in the obtuse case. Scaling by 1 + e multiplies the area by 1 + 2e + e
 ## 10. What this does not show
 
 - The constant ε is not the best possible. In the test packings the true waste is many times larger than the proof needs.
-- The Lean version has C = 2000 for every b ≥ 0. With that constant it beats Oler's inequality only for b above about 32,700
-  (about a billion circles), so it says nothing useful about a particular n such as 23 or 30.
+- The explicit version beats Oler's inequality for every b > 10, that is, for every n ≥ 108. Below that it says nothing new.
 - It is an upper bound on how many circles fit. It does not produce packings.
 
 ## 11. Where the Lean proof differs
@@ -227,9 +230,69 @@ The Lean proof avoids triangulating the hull and planar topology altogether.
   the number of triangles (`count`), without Euler's formula.
 - **One direction at a time (instead of the measure on lines in section 7).** Fix a direction. For each side, integrate over the parallel lines
   that cross it the misalignment d(side direction − reference direction), with a sign for the sense of the crossing. Opposite sides
-  cancel, so the sum over the triangles equals the sum over the leaves. The reference direction depends on the place: along a line
-  it is constant in D_{b−2} and turns slowly near the wall. This handles lines that leave and enter Q several times, and keeps
-  the error at O(1). Only |v·u| has to be averaged over the direction u.
+  cancel, so the sum over the triangles equals the sum over the leaves. The reference direction is the same all along a line, so the
+  triangles have no error term. This handles lines that leave and enter Q several times. Section 12 has the details.
 - **General position.** No four points on a circle and no two in line with O is arranged by stretching X slightly, moving the points, adding
   points while possible, and shrinking (`perturb`, `fill`, `good_bound`). The bound for X follows in the limit.
-- **Small b.** For b < 100 comparing areas gives n ≤ (b + 1)², which is below the bound with C = 2000.
+
+## 12. The explicit bound
+
+**Theorem.** For b ≥ 10, N(b) ≤ πb²/(2√3) + (π/2) b + 1 − ε (b − 10).
+
+The identity (4), the interior lemma (6) and the passing of t across long sides have no error terms. The errors in sections 5 and 7
+come from the wall. Here they are all collected in the leaves, and paid there.
+
+**Reference direction.** Let L be a line with direction angle α + π/2 at offset t from O. Compare every side that L crosses with the direction
+of the wall at the point where L leaves D_b, which is α + π/2 + arccos(t/b). For a leaf f from p to q put
+
+    Ψ_f(α) = ∫ d(direction of f − α − π/2 − arccos(t/b)) dt,   t running from the offset of p to that of q.
+
+Define the same for every side of a good triangle. Reversing a side changes the sign. Where L crosses two sides of a triangle, the two values of d
+differ by at most d of the angle between those sides, as the reference is the same for both. So for each α, Σ_f Ψ_f(α) is at most the sum
+over the triangles of the lines crossed times d(angle crossed) (`tri_bound`, `direction`). Integrating over α from 0 to 2π,
+
+(9) Σ_f ∫₀^{2π} Ψ_f(α) dα ≤ 2π Σ_{T′} cost(Δ)   (`average`).
+
+**One place of a leaf** (`round_bound`). At a point z of f with |z| = rb, where f is tilted by τ against the tangent direction, the
+integral over α of the integrand of Ψ_f, per unit of length, is at least
+
+(10) cos τ (J − 4(1/r − 1)) − 4 d(τ).
+
+For r = 1 and τ = 0 it is exactly J. The tilt changes d by at most d(τ), and ∫|sin| = 4. The component of f across the wall
+contributes 0 by symmetry. Moving z inwards changes the reference direction by |arccos(r cos x) − arccos(cos x)|, and the integral of this
+times |sin x| is at most 4(1/r − 1) (`gap`).
+
+**Along the leaf** (`leaf_main`). Let ψ be the angle of f seen from O and N twice the area of Opq. Along f, cos τ ds = |z| dθ, where θ is the
+polar angle. So the first part of (10) adds up to Jbψ − (J + 4)∫(b − |z|)dθ. Since |z| ≥ b − 2, we have b − |z| ≤ (b² − |z|²)/(2(b − 1)), and
+∫(b² − |z|²)dθ = b²ψ − N. Hence
+
+(11) ∫₀^{2π} Ψ_f(α) dα ≥ Jbψ − (J + 4)(b²ψ − N)/(2(b − 1)) − 4∫_f d(τ) ds.
+
+The middle term is a small multiple, about 1/b, of the area between the leaf and the wall, which is part of G_f.
+
+**The cost of a leaf** (`Leaf.cost`). For b ≥ 10 and every leaf,
+
+(12) Jbψ − 2πK (G_f − t(ℓ)) − 10Jψ ≤ ∫₀^{2π} Ψ_f(α) dα,   G_f = ½(b²ψ − N) + (√3/2) bψ − √3.
+
+By (11) it is enough to bound 4∫_f d(τ) ds + (J + 4)(b²ψ − N)/(2(b − 1)) by 2πK(G_f − t(ℓ)) + 10Jψ. Let μ be the distance from O to the middle
+of f, and w and u the parts of f along and across the tangent direction there, so w² + u² = ℓ². Then ψ = arctan(wμ/(μ² − ℓ²/4)) and
+μ² + uμ + ℓ²/4 ≤ b², because both ends are in D. Here μ ≥ b − 2 ≥ 8. Put q = 1/μ.
+
+- *Tilt at the middle at most 60°* (`flat_num`). At the fraction x of f the tilt differs from that at the middle by at most
+  |x − ½| N/(b − 2)², which adds at most ℓN/(b − 2)² in all. The main part is the wall inequality (5). What is left is of order q. Twice the area behind the leaf,
+  b²ψ − N, is at least uw + ℓ²wq/16, where uw is what a straight wall gives. This and 10Jψ pay for the rest.
+- *Tilt above 60°* (`steep_num`). The empty disk of radius 2 behind the leaf gives uμ ≤ √3 wμ + 2 (`steep_le`). So the tilt exceeds 60° by O(q) only, both sides of (12) are small, and one
+  has to compare the terms of order q. Use d(τ) ≤ |tan τ − √3|/(1 + √3 tan τ), whose integral along f is elementary (`steep_at`, `steep_int`).
+  With s = (u − √3w)/2 = σq, 0 ≤ σ ≤ 1, and ℓ = 2 + O(k), everything becomes a polynomial inequality in q ≤ 1/8, σ and k ≥ 0
+  (`st_coord` to `st_sum`).
+
+**Sum.** Add (12) over the leaves. As Σψ = 2π, the left side is 2πJ(b − 10) − 2πK Σ(G_f − t(ℓ_f)). With (9) and (6), and the t's paid as in
+section 6,
+
+    J(b − 10) ≤ K (E + Σ_f G_f).
+
+Put this in (4), with J/(2√3 K) = ε. This proves the bound for sets in general position to which no point can be added, and section 11
+says how the general case follows. ∎
+
+**Every b ≥ 0** (`turning_bound_all`). For b < 10 comparing areas gives n ≤ (b + 1)² ≤ πb²/(2√3) + (π/2 − ε) b + 16. For b ≥ 10 the
+theorem is stronger than this.

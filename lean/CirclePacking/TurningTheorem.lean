@@ -1,14 +1,16 @@
 import CirclePacking.TurningMain
+import CirclePacking.TurningRing
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
 # The turning bound
 
-`turning_bound`: any set of points in a disk of radius `b ≥ 0` with mutual distances at least 2 has at most
+`turning_bound`: any set of points in a disk of radius `b ≥ 10` with mutual distances at least 2 has at most
 
-  `π b² / (2√3) + (π/2 - ε) b + 2000`, `ε = √3 (√3 - √2) (√2 - 1) (2 - √3) > 0.061`,
+  `π b² / (2√3) + (π/2) b + 1 - ε (b - 10)`, `ε = √3 (√3 - √2) (√2 - 1) (2 - √3) > 0.061`,
 
-points. `unit_circles`: the same for unit circles without overlap in a circle of radius `R`.
+points. Without the last term this is Oler's bound (1961). `unit_circles`: the same for unit circles without overlap in
+a circle of radius `R`. `turning_bound_all`: a version for every `b ≥ 0`, with a larger constant.
 
 What is left after `Sat.bound` is to bring an arbitrary set into general position and to fill it up: stretch it a
 little, move the points a little, add points while possible, shrink it a little, and let the changes tend to 0.
@@ -220,9 +222,9 @@ lemma fill {r : ℝ} (hr : 0 < r) {Y₀ : Finset ℂ} (h₀ : Good r Y₀) :
   omega
 
 /-- The bound as a function of `b`. -/
-noncomputable def bound (b : ℝ) : ℝ := π * b ^ 2 / (2 * √3) + (π / 2 - eps) * b + 2000
+noncomputable def bound (b : ℝ) : ℝ := π * b ^ 2 / (2 * √3) + π / 2 * b + 1 - eps * (b - 10)
 
-lemma eps_bounds : 0.061 < eps ∧ eps < 1 := by
+lemma eps_bounds : 0.061 < eps ∧ eps < 0.063 := by
   refine ⟨epsilon_gt, ?_⟩
   obtain ⟨r1, r2⟩ := sqrt3_bounds
   obtain ⟨w1, w2⟩ := sqrt2_bounds
@@ -241,7 +243,7 @@ lemma bound_mono {b b' : ℝ} (h0 : 0 ≤ b) (h : b ≤ b') : bound b ≤ bound 
   unfold bound; linarith
 
 /-- Shrink a filled set slightly: it is saturated, so `Sat.bound` applies. -/
-lemma good_bound {r : ℝ} (hr : 100 < r) {Y : Finset ℂ} (h : Good r Y)
+lemma good_bound {r : ℝ} (hr : 10 < r) {Y : Finset ℂ} (h : Good r Y)
     (hf : ∀ z : ℂ, ‖z‖ ≤ r → ∃ y ∈ Y, ‖y - z‖ ≤ 2) : (Y.card : ℝ) ≤ bound r := by
   classical
   obtain ⟨⟨G, _⟩, hs, hd⟩ := h
@@ -257,7 +259,7 @@ lemma good_bound {r : ℝ} (hr : 100 < r) {Y : Finset ℂ} (h : Good r Y)
     by_cases hne : y = y'
     · exact Eventually.of_forall fun l h => absurd hne h
     · exact (ev _ _ (hs y hy y' hy' hne)).mono fun l hl _ => hl
-  obtain ⟨l, ⟨⟨h1, h2⟩, h3⟩, h4⟩ := (((e1.and (ev r 100 hr)).and
+  obtain ⟨l, ⟨⟨h1, h2⟩, h3⟩, h4⟩ := (((e1.and (ev r 10 hr)).and
     (self_mem_nhdsWithin : Set.Iio (1 : ℝ) ∈ 𝓝[<] 1)).and (ev 1 (1 / 2) (by norm_num))).exists
   have l0 : 0 < l := by linarith
   have lc : (l : ℂ) ≠ 0 := by exact_mod_cast l0.ne'
@@ -299,50 +301,60 @@ lemma good_bound {r : ℝ} (hr : 100 < r) {Y : Finset ℂ} (h : Good r Y)
   rw [card_image_of_injective _ inj] at this
   exact this.trans (bound_mono (by positivity) (by nlinarith))
 
-/-- **The turning bound.** Points in a disk of radius `b` with mutual distances at least 2. -/
-theorem turning_bound {b : ℝ} (hb : 0 ≤ b) (X : Finset ℂ) (disk : ∀ x ∈ X, ‖x‖ ≤ b)
+/-- **The turning bound.** Points in a disk of radius `b ≥ 10` with mutual distances at least 2. -/
+theorem turning_bound {b : ℝ} (h : 10 ≤ b) (X : Finset ℂ) (disk : ∀ x ∈ X, ‖x‖ ≤ b)
     (sep : ∀ x ∈ X, ∀ y ∈ X, x ≠ y → 2 ≤ ‖x - y‖) :
-    (X.card : ℝ) ≤ π * b ^ 2 / (2 * √3) + (π / 2 - √3 * (√3 - √2) * (√2 - 1) * (2 - √3)) * b + 2000 := by
+    (X.card : ℝ) ≤ π * b ^ 2 / (2 * √3) + π / 2 * b + 1 - √3 * (√3 - √2) * (√2 - 1) * (2 - √3) * (b - 10) := by
   change (X.card : ℝ) ≤ bound b
-  rcases lt_or_ge b 100 with h | h
-  · -- small disks: comparing areas is enough
-    have h1 := card_all hb (fun x hx y hy e => two_le_norm.1 (sep x hx y hy e)) (fun x hx => by
+  have key : ∀ δ : ℝ, 0 < δ → (X.card : ℝ) ≤ bound ((1 + 2 * δ) * b) := by
+    intro δ hδ
+    obtain ⟨Y, G, hc, hs, hn⟩ := perturb hδ X sep
+    have good : Good ((1 + 2 * δ) * b) Y := by
+      refine ⟨G, hs, fun y hy => ?_⟩
+      obtain ⟨x, hx, h1⟩ := hn y hy
+      have h2 : ‖((1 + δ : ℝ) : ℂ) * x‖ ≤ (1 + δ) * b := by
+        rw [norm_mul, Complex.norm_real, norm_of_nonneg (by positivity)]
+        exact mul_le_mul_of_nonneg_left (disk x hx) (by positivity)
+      have h3 := norm_le_norm_add_norm_sub' y (((1 + δ : ℝ) : ℂ) * x)
+      nlinarith
+    obtain ⟨Y', h1, h2, h3⟩ := fill (by positivity) good
+    have h4 := good_bound (by nlinarith) h1 h3
+    have h5 : (X.card : ℝ) ≤ Y'.card := by rw [← hc]; exact_mod_cast h2
+    exact h5.trans h4
+  have lim : Tendsto (fun δ : ℝ => bound ((1 + 2 * δ) * b)) (𝓝[>] 0) (𝓝 (bound ((1 + 2 * 0) * b))) := by
+    have : Continuous fun δ : ℝ => bound ((1 + 2 * δ) * b) := by unfold bound; fun_prop
+    exact (this.tendsto 0).mono_left nhdsWithin_le_nhds
+  rw [mul_zero, add_zero, one_mul] at lim
+  exact ge_of_tendsto lim (eventually_mem_nhdsWithin.mono fun δ hδ => key δ hδ)
+
+/-- The same for every disk. When `b < 10`, comparing areas is enough. -/
+theorem turning_bound_all {b : ℝ} (hb : 0 ≤ b) (X : Finset ℂ) (disk : ∀ x ∈ X, ‖x‖ ≤ b)
+    (sep : ∀ x ∈ X, ∀ y ∈ X, x ≠ y → 2 ≤ ‖x - y‖) :
+    (X.card : ℝ) ≤ π * b ^ 2 / (2 * √3) + (π / 2 - √3 * (√3 - √2) * (√2 - 1) * (2 - √3)) * b + 16 := by
+  have e := eps_bounds.2
+  rcases lt_or_ge b 10 with h | h
+  · have h1 := card_all hb (fun x hx y hy e => two_le_norm.1 (sep x hx y hy e)) (fun x hx => by
       rw [nsq_eq]; exact pow_le_pow_left₀ (norm_nonneg _) (disk x hx) 2)
     obtain ⟨r1, r2⟩ := sqrt3_bounds
     have h2 : 0.9 * b ^ 2 ≤ π * b ^ 2 / (2 * √3) := by
       rw [le_div_iff₀ (by positivity)]
       have : 0.9 * (2 * √3) ≤ π := by linarith [pi_gt_d2]
       nlinarith [mul_le_mul_of_nonneg_right this (sq_nonneg b)]
-    have h3 : 0 ≤ (π / 2 - eps) * b := mul_nonneg (by linarith [pi_gt_three, eps_bounds.2]) hb
-    unfold bound; nlinarith
-  · have key : ∀ δ : ℝ, 0 < δ → (X.card : ℝ) ≤ bound ((1 + 2 * δ) * b) := by
-      intro δ hδ
-      obtain ⟨Y, G, hc, hs, hn⟩ := perturb hδ X sep
-      have good : Good ((1 + 2 * δ) * b) Y := by
-        refine ⟨G, hs, fun y hy => ?_⟩
-        obtain ⟨x, hx, h1⟩ := hn y hy
-        have h2 : ‖((1 + δ : ℝ) : ℂ) * x‖ ≤ (1 + δ) * b := by
-          rw [norm_mul, Complex.norm_real, norm_of_nonneg (by positivity)]
-          exact mul_le_mul_of_nonneg_left (disk x hx) (by positivity)
-        have h3 := norm_le_norm_add_norm_sub' y (((1 + δ : ℝ) : ℂ) * x)
-        nlinarith
-      obtain ⟨Y', h1, h2, h3⟩ := fill (by positivity) good
-      have h4 := good_bound (by nlinarith) h1 h3
-      have h5 : (X.card : ℝ) ≤ Y'.card := by rw [← hc]; exact_mod_cast h2
-      exact h5.trans h4
-    have lim : Tendsto (fun δ : ℝ => bound ((1 + 2 * δ) * b)) (𝓝[>] 0) (𝓝 (bound ((1 + 2 * 0) * b))) := by
-      have : Continuous fun δ : ℝ => bound ((1 + 2 * δ) * b) := by unfold bound; fun_prop
-      exact (this.tendsto 0).mono_left nhdsWithin_le_nhds
-    rw [mul_zero, add_zero, one_mul] at lim
-    exact ge_of_tendsto lim (eventually_mem_nhdsWithin.mono fun δ hδ => key δ hδ)
+    have h3 : 1.5 * b ≤ (π / 2 - eps) * b := mul_le_mul_of_nonneg_right (by linarith [pi_gt_d2]) hb
+    change (X.card : ℝ) ≤ π * b ^ 2 / (2 * √3) + (π / 2 - eps) * b + 16
+    nlinarith
+  · have h1 : (X.card : ℝ) ≤ π * b ^ 2 / (2 * √3) + π / 2 * b + 1 - eps * (b - 10) := turning_bound h X disk sep
+    change (X.card : ℝ) ≤ π * b ^ 2 / (2 * √3) + (π / 2 - eps) * b + 16
+    linarith
 
 /-- **Unit circles in a circle of radius `R`.** The centres `x` of circles of radius 1 inside the disk of radius `R`
 satisfy `‖x‖ ≤ R - 1`, and circles without overlap have centres at distance at least 2. -/
-theorem unit_circles {R : ℝ} (hR : 1 ≤ R) (X : Finset ℂ)
+theorem unit_circles {R : ℝ} (hR : 11 ≤ R) (X : Finset ℂ)
     (inside : ∀ x ∈ X, Metric.closedBall x 1 ⊆ Metric.closedBall 0 R)
     (disjoint : ∀ x ∈ X, ∀ y ∈ X, x ≠ y → Disjoint (Metric.ball x 1) (Metric.ball y 1)) :
     (X.card : ℝ) ≤ π * (R - 1) ^ 2 / (2 * √3) +
-      (π / 2 - √3 * (√3 - √2) * (√2 - 1) * (2 - √3)) * (R - 1) + 2000 := by
+      π / 2 * (R - 1) + 1 - √3 * (√3 - √2) * (√2 - 1) * (2 - √3) * (R - 11) := by
+  rw [show R - 11 = R - 1 - 10 by ring]
   refine turning_bound (by linarith) X (fun x hx => ?_) (fun x hx y hy hxy => ?_)
   · by_cases h0 : x = 0
     · rw [h0, norm_zero]; linarith

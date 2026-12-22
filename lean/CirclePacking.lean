@@ -20,7 +20,9 @@ import CirclePacking.TurningFlags
 import CirclePacking.TurningAngles
 import CirclePacking.TurningCount
 import CirclePacking.TurningLeaf
-import CirclePacking.TurningWaste
+import CirclePacking.TurningTilt
+import CirclePacking.TurningNumbers
+import CirclePacking.TurningEdge
 import CirclePacking.TurningTriangle
 import CirclePacking.TurningLines
 import CirclePacking.TurningRing

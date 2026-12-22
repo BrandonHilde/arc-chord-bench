@@ -1,4 +1,5 @@
-import CirclePacking.TurningWaste
+import CirclePacking.TurningTilt
+import CirclePacking.TurningLeaf
 
 /-!
 # The interior lemma for the good triangles
@@ -6,7 +7,7 @@ import CirclePacking.TurningWaste
 * `interior_sym`: `interior_lemma` without an order on the angles;
 * `Flag.price`: the same for a good triangle of a set with distances at least 2;
 * `transfer`: what is passed across long sides is paid, except at the leaves;
-* `Flag.angle_ge`, `degree_le`: angles are at least 30 degrees, so at most 12 good triangles meet at a point.
+* `Flag.angle_ge`: angles are at least 30 degrees.
 -/
 
 namespace CirclePacking.Turning
@@ -247,25 +248,6 @@ theorem transfer (G : Generic X) :
     split_ifs
     · exact le_rfl
     · linarith [t_nonneg ‖y - x‖]
-
-/-- At most 12 good triangles meet at a point. -/
-theorem degree_le (S : Star X) (sep : ∀ x ∈ X, ∀ y ∈ X, x ≠ y → 4 ≤ nsq (x - y)) {v : ℂ} (hv : v ∈ X) :
-    ∑ f ∈ flags X, (if f.1 = v then (1 : ℝ) else 0) ≤ 12 := by
-  have h1 := angle_at_le S hv
-  have h2 : ∑ f ∈ flags X, (if f.1 = v then (1 : ℝ) else 0) * (π / 6) ≤
-      ∑ f ∈ flags X, (if f.1 = v then ang f.1 f.2.1 f.2.2 else 0) := by
-    refine sum_le_sum ?_
-    rintro ⟨x, y, w⟩ hf
-    have h := (mem_flags.1 hf).angle_ge sep
-    by_cases hx : x = v
-    · simp only [hx, if_true, one_mul]; rw [← hx]; exact h
-    · simp only [hx, if_false, zero_mul]; exact le_rfl
-  rw [← sum_mul] at h2
-  have hp := pi_pos
-  by_contra hh
-  push Not at hh
-  have := mul_lt_mul_of_pos_right hh (show 0 < π / 6 by positivity)
-  linarith
 
 end
 
