@@ -16,3 +16,6 @@ import CirclePacking.Turning
 import CirclePacking.TurningInterior
 import CirclePacking.TurningWall
 import CirclePacking.TurningConstant
+import CirclePacking.TurningFlags
+import CirclePacking.TurningAngles
+import CirclePacking.TurningCount
