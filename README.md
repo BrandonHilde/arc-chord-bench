@@ -103,7 +103,7 @@ proofs of the exact best radius for 2 to 9 circles are in [`unified/`](unified/R
 
 A limit for all large n at once is in [`turning/`](turning/README.md): a round wall turns and a honeycomb does not, so every
 large packing in a circle loses at least 3.9% of the edge bonus in the classical limit. It is a paper proof whose
-main inequality is proved in Lean; the rest is not in Lean, and it has not been peer reviewed.
+inequalities are proved in Lean; the part that joins them is not in Lean yet, and it has not been peer reviewed.
 
 The scripts here do three things for each n from 15 to 30:
 

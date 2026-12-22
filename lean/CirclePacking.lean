@@ -14,3 +14,5 @@ import CirclePacking.Loops
 import CirclePacking.Shells
 import CirclePacking.Turning
 import CirclePacking.TurningInterior
+import CirclePacking.TurningWall
+import CirclePacking.TurningConstant

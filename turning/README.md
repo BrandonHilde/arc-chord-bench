@@ -2,7 +2,8 @@
 
 This folder has one general statement about packing n equal circles in a circle, for all large n at once.
 
-**Status (21 December 2026):** a paper proof ([`PROOF.md`](PROOF.md)). Its main inequality and two other steps are proved in Lean. A second reader (an AI model) checked the proof line by line,
+**Status (21 December 2026):** a paper proof ([`PROOF.md`](PROOF.md)). Its inequalities are proved in Lean; the part that
+joins them together is not. A second reader (an AI model) checked the proof line by line,
 wrote an independent program for the main inequality, and found one gap, now filled. The whole proof is not in Lean and has not been peer
 reviewed by a mathematician.
 
@@ -41,14 +42,17 @@ the rows change direction inside, which needs gaps in the honeycomb. The proof p
 |---|---|
 | the argument | on paper, `PROOF.md` |
 | waste per turned triangle (interior lemma, the main inequality) | Lean, `interior_lemma`; and separately `interior_lemma.py`, interval arithmetic, 3 seconds |
-| edges at the wall are never steeper than 60° (the angle estimate) | Lean, `tilt_le` |
-| waste at the wall (inequality 5) | Lean, `wall_inequality` |
-| the constant and the half-square equality | Lean, `epsilon_eq`, `epsilon_gt`, `half_square_tight` |
+| empty disks at the wall have far-away centres (section 1) | Lean, `empty_disk`, `cos_ge`, `in_cap` |
+| edges at the wall are never steeper than 60° (section 3) | Lean, `chord_tilt`, `inner_side` |
+| waste at the round wall, with an explicit error 4/b (section 5) | Lean, `wall_edge` |
+| the turning constant J (section 7) | Lean, `turning_constant` |
+| the final constant | Lean, `epsilon_eq`, `epsilon_gt` |
 | every step, on 33 actual packings | `check_steps.py`, logs in `logs/`; a test, not a proof |
 
-The Lean files are `Turning.lean` and `TurningInterior.lean` in `lean/CirclePacking/` (no `sorry`, standard axioms only).
+The Lean files are `Turning.lean`, `TurningInterior.lean`, `TurningWall.lean` and `TurningConstant.lean` in `lean/CirclePacking/` (no `sorry`, standard axioms only).
 
-Not in Lean: triangulating the centres, stripping the wall triangles, the counting identity, and the averaging over lines.
+**Not in Lean yet**, so the theorem itself is not a Lean theorem: triangulating the centres, stripping the wall triangles, the
+counting identity (section 4), the averaging over lines (section 7), and putting the pieces together.
 
 ## Limits
 

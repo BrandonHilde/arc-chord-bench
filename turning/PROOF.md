@@ -3,7 +3,7 @@
 Status: written 21 December 2026. Paper proof. The interior lemma (section 9) is fully proved in Lean.
 Checked line by line by a second reader (an AI model), who found one gap, now filled (the two cases under "Witness").
 Not peer reviewed. Only parts are formalised in Lean
-(`lean/CirclePacking/Turning.lean`: 3(a) and (5); `TurningInterior.lean`: the interior lemma).
+(`lean/CirclePacking/Turning*.lean`: (2), section 3(a) and (b), section 5, the interior lemma, and the value of J).
 
 ## Statement
 
