@@ -86,6 +86,15 @@ that together make exactly one semicircle of radius 5. Three circles of radius 6
 centres 39, 25 and 33 from the line have short arcs that together make exactly one full
 circle of radius 65.
 
+## Curved surfaces: how small can the worst ratio be?
+
+For any closed surface, take the largest arc ÷ chord over all pairs of its points. A round ball has π/2 = 1.571. The best shape we
+found in the literature is a tall cone with 1.552 (Baader, Studer and Züst, 2019, who ask for the smallest possible value). A
+rounded tetrahedron does better: [`roundness/`](roundness/PROOF.md) has a proof by computer that its worst ratio is **below 1.51**.
+It has not been reviewed by a mathematician.
+
+[`constants/`](constants/README.md) shows which well-known constants are exact arc and chord points, on one graph.
+
 ## The same method on a packing problem
 
 The problem: fit n equal circles of radius 1 into the smallest possible outer circle.
