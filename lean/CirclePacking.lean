@@ -23,3 +23,6 @@ import CirclePacking.TurningLeaf
 import CirclePacking.TurningWaste
 import CirclePacking.TurningTriangle
 import CirclePacking.TurningLines
+import CirclePacking.TurningRing
+import CirclePacking.TurningRound
+import CirclePacking.TurningMain
