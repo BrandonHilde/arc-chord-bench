@@ -105,6 +105,9 @@ A limit for every n from 108 on is in [`turning/`](turning/README.md): a round w
 a circle loses part of the edge bonus in the classical limit, close to 3.9% of it when n is large. This beats the classical limit
 (Oler, 1961) for every n ≥ 108. The whole theorem is proved in Lean (`turning_bound`). It has not been reviewed by a mathematician.
 
+The same idea works for points on a sphere (the Tammes problem): [`sphere/`](sphere/README.md) has a general limit that is stronger than the
+one of Fejes Tóth (1943) from 839 points on, by an amount that grows with the number of points. It is proved on paper and not yet in Lean.
+
 The scripts here do three things for each n from 15 to 30:
 
 1. **Find.** Start from random arrangements and nudge the circles until no small move
