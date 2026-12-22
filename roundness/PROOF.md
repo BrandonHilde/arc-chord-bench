@@ -6,7 +6,7 @@ For a closed surface, take two of its points. Divide the shortest distance along
 **Known before.** S. Baader, L. Studer and R. Züst, *Distortion of spheres and surfaces in space*
 ([arXiv:1904.07824](https://arxiv.org/abs/1904.07824), 2019), show that a tall cone has 1.552…, and ask as their Question 1 for
 the smallest possible value. Every such surface has at least π/(2√2) = 1.1107 (Gromov and Pansu). For convex surfaces
-the limit is at least 1.357 ([`LOWER.md`](LOWER.md), new).
+the limit is at least 1.357 ([`LOWER.md`](LOWER.md), new), but the surface below has slight dents, so that limit does not apply to it.
 
 **Result.** Let s = 3√3·xyz, q = x⁴ + y⁴ + z⁴ and
 
@@ -59,5 +59,5 @@ Run it with `sh run.sh` (about half a minute).
 ## What is not known
 
 Searches over other shapes, with and without symmetry, found nothing below about 1.50. (Those quick searches
-can read about 0.005 too low.) That is evidence, not proof, that the best value is near there. For convex surfaces the smallest possible value is between
-1.357 and 1.51. For all closed surfaces it is between 1.1107 and 1.51.
+can read about 0.005 too low.) That is evidence, not proof, that the best value is near there. For all closed surfaces the smallest possible
+value is between 1.1107 and 1.51. For convex ones it is between 1.357 ([`LOWER.md`](LOWER.md)) and 1.552 (the cone).

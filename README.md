@@ -95,8 +95,8 @@ ratio be? S. Baader, L. Studer and R. Züst asked this in 2019 ([arXiv:1904.0782
 |---|---|---|---|
 | No convex surface in ordinary space can be below | 1.111 | [**1.357**](roundness/LOWER.md) | Lean |
 | No convex surface of any dimension can be below | 1.111 | [**1.262**](roundness/LOWER.md) | Lean |
-| Best shape in ordinary space | 1.552 | [**below 1.51**](roundness/PROOF.md) | by computer (C, not Lean) |
-| Best shape in very high dimension | above √2 = 1.414 | [**below 1.4**](roundness/HIGHDIM.md) | Lean |
+| Best shape in ordinary space (ours has slight dents, so the first row does not cover it) | 1.552 | [**below 1.51**](roundness/PROOF.md) | by computer (C, not Lean) |
+| Best shape in very high dimension (convex) | above √2 = 1.414 | [**below 1.4**](roundness/HIGHDIM.md) | Lean |
 
 The last row answers a question in that paper: can the worst ratio of a sphere, in some dimension, be √2 or smaller? Yes. "Known before" is the best we
 found in the literature. We cannot be certain that nobody did this earlier, and no mathematician has reviewed it.
