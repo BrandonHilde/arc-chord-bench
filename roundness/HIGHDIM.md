@@ -10,11 +10,11 @@ coordinates set to 0, and x₋ = (−x)₊. Then for each ε, as N grows, the di
 In particular, **for every n ≥ 2·10²⁰ there is a convex n-sphere in R^(n+1) with distortion below 1.4 < √2 = 1.4142.**
 
 So the answer to the question is yes. The shape is a long ellipsoid-like body, short in every positive coordinate direction and long in every
-negative one. The size 2·10²⁰ comes from the method. Numerical searches suggest that S(N, ε) itself is below √2 from about N = 14, and that rounded
-simplexes get there by about dimension 8.
+negative one. The size 2·10²⁰ comes from the method. Quick numerical
+searches (not included here, and not proof) suggest that S(N, ε) is already below √2 from about N = 14, and rounded simplexes from about dimension 8.
 
-*Status: complete written proof using only exact fractions; `fractions_check.py` confirms the arithmetic. Checked by separate AI reviews, not by a
-mathematician. We found no
+*Status: complete written proof using only exact fractions; `fractions_check.py` confirms the arithmetic. A separate AI review found
+a gap in an earlier version, which is closed here, and no error in this one. Not checked by a mathematician. We found no
 earlier answer in the literature, but cannot be certain there is none.*
 
 ## 1. Three basic facts
@@ -61,14 +61,14 @@ m = φ(1−φ) ≤ ¼. Expanding, the left side minus 1 is
 
     2δ²m · { (1−δ)/6 + m[ ½(1 + ⅔δ)² − ⅔δ − δ(¼(1+δ)² − (δ/6)(1+δ) + δ²m/9) ] },
 
-and the square bracket is at least 1/36 (checked by the script), so everything is ≥ 0. ∎
+and the square bracket equals ½ − δ/4 − δ²/9 − (1/12 + m/9)δ³. That falls as δ and m grow, so it is least at δ = 1, m = ¼, where it is 1/36. ∎
 
 **Consequence of (e), (f).** If P, R are vectors with |P| ≥ |R| and P·R = (1−δ)|P||R|, then
 
     |fP + gR|² ≥ (1−ψ)|P|² + ψ|R|².                                                                          (1)
 
 If P = 0 then R = 0 and this is clear. Otherwise, with ρ = |R|/|P| ≤ 1, the difference divided by |P|² is A₀ + A₁ρ + A₂ρ², where A₀ = f² − (1−φ)² ≥ 0 and A₁ = 2(1−δ)fg ≥ 0. So it is at least
-ρ²(A₀ + A₁ + A₂) = ρ²(f² + 2(1−δ)fg + g² − 1) ≥ 0. Also, by (b) and (c),
+ρ²(A₀ + A₁ + A₂) = ρ²(f² + 2(1−δ)fg + g² − 1) ≥ 0. Also, by (b) and (c), and clearly if P = 0,
 
     ∫|f′P + g′R|² = |P|²[ (1−ρ)²∫f′² + 2ρ(∫f′² + (1−δ)∫f′g′) ] ≤ 1.95 |P|²[ (1−ρ)² + 2ρδ ] = 1.95 |P − R|².     (2)
 
@@ -90,7 +90,7 @@ Put X_A = Σ_A pᵢ|qᵢ| and X_B = Σ_B |pᵢ|qᵢ. Let k₁ = a√r and k₂(t
 coordinate j from 0 to √ε ℓ, standing at p. Then follow y(t). Then lower coordinate j to 0, standing at q. The first and last parts have total length 2√ε ℓ and are
 outside K.
 
-*The path stays outside K.* Use Fact 3 with a = pᵢf, b = |qᵢ|r on A, and similarly on B. With (1) for P = p₊, R = q₊ this gives
+*The path stays outside K.* Use Fact 3 with pᵢf and |qᵢ|r on A, and similarly on B. With (1) for P = p₊, R = q₊ this gives
 
     G(y) ≥ (1−ψ)|p₊|² + ψ|q₊|² + ε[ Σ_A qᵢ²r² + Σ_B pᵢ²r̃² + Σ_M ((1−ψ)|pᵢ| + ψ|qᵢ|)² ] − 2X_A f r − 2X_B g r̃ + y_j².
 
@@ -123,5 +123,6 @@ For fixed ε, η → 0 as N → ∞ while ℓ > √ε/2, which proves the limit.
 ## 5. Checks
 
 - `fractions_check.py` recomputes every integral in section 2 with exact fractions, and proves each inequality with exact arithmetic.
-- `attack.py` tests the Proposition directly. It builds the actual path on the actual surface for random pairs, and hill-climbs to make it as long as
-  possible. A quarter of the points have no positive coordinate. For ε from 10⁻² to 10⁻⁶ the path never entered K and never passed the allowed length.
+- `attack.py` is a sanity test of the Proposition, not part of the proof. It builds the actual path on the actual surface for random pairs, and hill-climbs to make it as long as
+  possible. A quarter of the points have no positive coordinate. For ε from 10⁻² to 10⁻⁶ the path never entered K and never passed the allowed length or energy.
+  It catches big mistakes (such as leaving out εℓ²) but misses small ones (such as k₁ 10% too large).

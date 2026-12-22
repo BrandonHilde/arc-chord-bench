@@ -1,4 +1,4 @@
-"""Checks every number in HIGHDIM.md, section 2, with exact fractions (no rounding anywhere).
+"""Checks the table (a) to (f) in HIGHDIM.md, section 2, with exact fractions (no rounding anywhere). TABLE holds the values printed there.
 A polynomial in t and d is a dict {(i, j): coefficient of t^i d^j}."""
 from fractions import Fraction as Q
 from itertools import product
@@ -39,6 +39,9 @@ f = [mul(add(one, sc(x, -1)), bump(x)) for x in phi]; g = [mul(x, bump(add(one, 
 b = sc(P(c=-S, t=1), 1/(1-S)); r = mul(b, b); a = add(sc(u, Q(11, 6)), sc(mul(u, u, u), -H)); late = [(S, H), (H, Q(1))]
 def both(F, G, where): return plus(*[integ(mul(dt(F[i]), dt(G[i])), *where[i]) for i in (0, 1)])
 bad = 0
+q = lambda *a: [Q(x) for x in a]
+TABLE = dict(rr=Q(40, 21), pp=Q(172, 105), ff=q("4/3", 0, "46/315", "32/315", "1649/41580"), c=q(0, "4/3", "16/105", "62/315", "-32/945", "-389/13860"), d=q("218/245", "37729/183750", "1237382/9646875"), kk=Q(39148781, 54000000))
+trim = lambda c: c[:max((j for j, v in enumerate(c) if v), default=-1)+1]
 def say(ok, text): global bad; bad += not ok; print("ok   " if ok else "WRONG", text)
 show = lambda c: " + ".join(f"({v}) d^{j}" if j else str(v) for j, v in enumerate(c) if v) or "0"
 Ir = integ(mul(dt(r), dt(r)), S, Q(1))[0]; say(Ir == Q(40, 21) and Ir < M, f"int r'^2 = {Ir} = {float(Ir):.5f}")
@@ -58,4 +61,6 @@ def bracket(m): e = P(c=1, d=Q(2, 3)); q = P(c=1, d=1); return add(sc(mul(e, e),
 for i in (0, 1):
     m = mul(phi[i], add(one, sc(phi[i], -1))); s = add(f[i], g[i]); say(not add(mul(s, s), sc(mul(d, f[i], g[i]), -2), sc(one, -1), sc(mul(d, d, m, add(P(c=Q(1, 6), d=-Q(1, 6)), mul(m, bracket(m)))), -2)), f"the expansion used in the proof of (f), part {i+1}")
 say(nonneg(add(bracket(t), sc(one, -Q(1, 36))), Q(0), Q(1, 4)), "square bracket >= 1/36 for 0 <= m <= 1/4")
-print("PROBLEMS" if bad else "every number in section 2 is right"); raise SystemExit(bad > 0)
+say(TABLE["rr"] == Ir and TABLE["pp"] == Ip and TABLE["ff"] == trim(F) and TABLE["c"] == trim([w.get((0, j), Q(0)) for j in range(9)]) and TABLE["d"] == trim([J.get((0, j), Q(0)) for j in range(9)]) and TABLE["kk"] == L, "the values printed in the table are these values")
+say(val(F, 1) <= Q("1.6207") and val(TABLE["d"], 1)+L <= Q("1.9484"), "the rounded bounds 1.6207 and 1.9484 in the table")
+print("PROBLEMS" if bad else "the table in section 2 is right"); raise SystemExit(bad > 0)

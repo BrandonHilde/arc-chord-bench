@@ -68,7 +68,7 @@ static int test(Tri *P, V p, double Rp, Tri *Q, V q, double Rq, int eff) {
   V w[KM+1], xp[3], xq[3]; int n = path(p, q, w, eff); V a = w[1], b = w[n-1], xa = X(a), xb = X(b); double mid = 0; for (int i = 1; i < n-1; i++) mid += bounded(w[i], w[i+1]);
   double wa = ang(p, a)+Rp, wb = ang(q, b)+Rq, ea = B*B*wa*wa*wa*wa/12, eb = B*B*wb*wb*wb*wb/12, Ea[3], Eb[3]; for (int i = 0; i < 3; i++) { xp[i] = X(P->v[i]); xq[i] = X(Q->v[i]); V d = sub(xp[i], xa); Ea[i] = sqrt(dot(d, d)+ea); d = sub(xq[i], xb); Eb[i] = sqrt(dot(d, d)+eb); }
   double Cm = fmax(len(sub(X(p), X(q)))-LAM*(Rp+Rq), 2*RMIN*sin(fmax(0, ang(p, q)-Rp-Rq)/2)); if (Cm <= 0) return 0;
-  double K = B+T*(LAM*LAM/Cm+B), extra = K*(1/cos(Rp)-1)+K*(1/cos(Rq)-1), F = -9; for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) F = fmax(F, Ea[i]+mid+Eb[j]-T*len(sub(xp[i], xq[j]))); F += extra+SLOP;
+  double K = B+T*(LAM*LAM/Cm+B), extra = K*(1/cos(Rp)-1)+K*(1/cos(Rq)-1), F = -9; if (!isfinite(mid+extra)) return 0; for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) F = fmax(F, Ea[i]+mid+Eb[j]-T*len(sub(xp[i], xq[j]))); F += extra+SLOP;
   if (F < 0) { worst = fmax(worst, F); return 1; } return 0;
 }
 static void cover(Tri P, Tri Q, int d) {

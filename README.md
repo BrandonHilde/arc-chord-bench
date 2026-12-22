@@ -93,6 +93,10 @@ found in the literature is a tall cone with 1.552 (Baader, Studer and Züst, 201
 rounded tetrahedron does better: [`roundness/`](roundness/PROOF.md) has a proof by computer that its worst ratio is **below 1.51**.
 It has not been reviewed by a mathematician.
 
+The same paper asks whether the ratio can go down to √2 = 1.414 or lower for a sphere of any dimension. **Yes**: in very high
+dimension it can be below 1.4. [`roundness/HIGHDIM.md`](roundness/HIGHDIM.md) has a complete written proof that uses only exact
+fractions. We found no earlier answer, but cannot be certain there is none, and no mathematician has reviewed it.
+
 [`constants/`](constants/README.md) shows which well-known constants are exact arc and chord points, on one graph.
 
 ## The same method on a packing problem
