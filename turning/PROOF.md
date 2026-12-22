@@ -1,9 +1,9 @@
 # Proof: a round wall always wastes a fixed share of its edge bonus
 
-Status: written 21 December 2026. Paper proof. The interior lemma (section 9) is fully proved in Lean.
-Checked line by line by a second reader (an AI model), who found one gap, now filled (the two cases under "Witness").
-Not peer reviewed. Only parts are formalised in Lean
-(`lean/CirclePacking/Turning*.lean`: (2), section 3(a) and (b), section 5, the interior lemma, and the value of J).
+Status: written 21 December 2026. The theorem is proved in Lean with C = 2000 and every b ≥ 0
+(`turning_bound` in `lean/CirclePacking/TurningTheorem.lean`). The Lean proof follows the plan below but takes another route in
+sections 2, 4 and 7; section 11 says where. The text below was checked line by line by a second reader (an AI model), who found one
+gap, now filled (the two cases under "Witness"). Not peer reviewed by a mathematician.
 
 ## Statement
 
@@ -208,5 +208,28 @@ without a in the obtuse case. Scaling by 1 + e multiplies the area by 1 + 2e + e
 ## 10. What this does not show
 
 - The constant ε is not the best possible. In the test packings the true waste is many times larger than the proof needs.
-- C and b₀ are not worked out, so the theorem says nothing about a particular n such as 23 or 30.
+- The Lean version has C = 2000 for every b ≥ 0. With that constant it beats Oler's inequality only for b above about 32,700
+  (about a billion circles), so it says nothing useful about a particular n such as 23 or 30.
 - It is an upper bound on how many circles fit. It does not produce packings.
+
+## 11. Where the Lean proof differs
+
+The Lean proof avoids triangulating the hull and planar topology altogether.
+
+- **Only the good triangles (instead of section 2).** Take all triangles with corners in X whose circumcircle has radius less than 2 and no
+  point of X inside. Roll a circle over a side of such a triangle: either it meets a third point while its radius is below 2, and there is a
+  good triangle on the other side, or the disk of radius exactly 2 is empty (`roll`). In the second case call the side a *leaf*. So every
+  witness disk has R = 2, the cases of large R in section 3 disappear, and flat triangles never come up. That no point of X lies behind a
+  leaf is a separate lemma (`Leaf.front`).
+- **The count from angles (instead of section 4).** Σψ_f = 2π holds because the angles seen from O add up to 0 or 2π for each good triangle,
+  sides used in both directions cancel, and at most one good triangle contains O (`turn`). In the same way the angles of the good triangles
+  at a point v ∈ X add up to a full turn, less an amount given by the leaves that end at v (`angle_at`). Adding this up over X gives
+  the number of triangles (`count`), without Euler's formula.
+- **One direction at a time (instead of the measure on lines in section 7).** Fix a direction. For each side, integrate over the parallel lines
+  that cross it the misalignment d(side direction − reference direction), with a sign for the sense of the crossing. Opposite sides
+  cancel, so the sum over the triangles equals the sum over the leaves. The reference direction depends on the place: along a line
+  it is constant in D_{b−2} and turns slowly near the wall. This handles lines that leave and enter Q several times, and keeps
+  the error at O(1). Only |v·u| has to be averaged over the direction u.
+- **General position.** No four points on a circle and no two in line with O is arranged by stretching X slightly, moving the points, adding
+  points while possible, and shrinking (`perturb`, `fill`, `good_bound`). The bound for X follows in the limit.
+- **Small b.** For b < 100 comparing areas gives n ≤ (b + 1)², which is below the bound with C = 2000.
