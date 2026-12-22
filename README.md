@@ -101,6 +101,10 @@ error, is in [`optimality-22/`](optimality-22/README.md). For n = 23 and above, 
 A single rule that covers every n, a Lean proof that it is an exact test for every n, and Lean
 proofs of the exact best radius for 2 to 9 circles are in [`unified/`](unified/README.md).
 
+A limit for all large n at once is in [`turning/`](turning/README.md): a round wall turns and a honeycomb does not, so every
+large packing in a circle loses at least 3.9% of the edge bonus in the classical limit. It is a paper proof with one
+computer-checked lemma and some steps in Lean, not yet peer reviewed.
+
 The scripts here do three things for each n from 15 to 30:
 
 1. **Find.** Start from random arrangements and nudge the circles until no small move
@@ -235,7 +239,8 @@ cannot prove that nothing better exists. That is a different kind of work.
 
 Items 1 to 4 and the exact relations are classical results (Lindemann–Weierstrass,
 Niven's theorem, the angle-addition formulas, and the arithmetic of Gaussian integers)
-applied to this picture. Nothing here is a new theorem.
+applied to this picture. Nothing in that part is a new theorem. For the packing results, each folder's README says what is
+new and what is not.
 The repository is offered as a way to see those results in one concrete drawing and to
 test ideas about it quickly and honestly.
 

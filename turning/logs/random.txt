@@ -1,0 +1,9 @@
+random                 n=   71 b= 10.30 c=-2.545 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.544 max tilt 44.35 identity err +0.0e+00 | bJ=  5.42 <= cost=  71.85 <= K*waste= 365.37
+random                 n=   69 b= 10.30 c=-2.739 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.311 max tilt 53.13 identity err +0.0e+00 | bJ=  5.42 <= cost=  68.29 <= K*waste= 382.61
+random                 n=   70 b= 10.30 c=-2.642 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.519 max tilt 45.35 identity err +0.0e+00 | bJ=  5.42 <= cost=  73.52 <= K*waste= 373.99
+random                 n=  262 b= 20.70 c=-6.164 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.192 max tilt 55.17 identity err +0.0e+00 | bJ= 10.90 <= cost= 284.36 <= K*waste=1379.98
+random                 n=  260 b= 20.70 c=-6.261 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.552 max tilt 41.50 identity err +0.0e+00 | bJ= 10.90 <= cost= 288.14 <= K*waste=1397.22
+random                 n=  254 b= 20.70 c=-6.551 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.547 max tilt 49.38 identity err +2.8e-14 | bJ= 10.90 <= cost= 284.48 <= K*waste=1448.93
+random                 n=  653 b= 33.10 c=-10.320 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.570 max tilt 45.54 identity err -1.1e-13 | bJ= 17.43 <= cost= 707.67 <= K*waste=3392.38
+random                 n=  646 b= 33.10 c=-10.532 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.204 max tilt 54.06 identity err -2.3e-13 | bJ= 17.43 <= cost= 716.68 <= K*waste=3452.71
+random                 n=  631 b= 33.10 c=-10.985 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.479 max tilt 44.14 identity err -2.3e-13 | bJ= 17.43 <= cost= 705.20 <= K*waste=3581.99

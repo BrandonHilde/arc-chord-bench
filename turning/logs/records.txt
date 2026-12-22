@@ -1,0 +1,6 @@
+record 91+0            n=   91 b=  9.57 c= 0.731 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 2.004 max tilt 0.00 identity err -1.4e-14 | bJ=  5.04 <= cost=  48.00 <= K*waste=  69.21
+record 200+0           n=  200 b= 14.46 c= 0.642 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.820 max tilt 28.53 identity err -2.8e-14 | bJ=  7.62 <= cost=  48.50 <= K*waste= 115.75
+record 500+0           n=  500 b= 23.13 c= 0.595 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.887 max tilt 21.91 identity err -1.1e-13 | bJ= 12.18 <= cost=  81.53 <= K*waste= 194.46
+record 1000+0          n= 1000 b= 32.94 c= 0.450 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.742 max tilt 30.99 identity err +0.0e+00 | bJ= 17.35 <= cost= 143.06 <= K*waste= 318.19
+record 1500+0          n= 1500 b= 40.41 c= 0.446 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.746 max tilt 30.49 identity err -2.3e-13 | bJ= 21.28 <= cost= 175.54 <= K*waste= 391.78
+record 2000+0          n= 2000 b= 46.74 c= 0.376 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.735 max tilt 30.95 identity err -2.3e-13 | bJ= 24.61 <= cost= 230.85 <= K*waste= 481.35

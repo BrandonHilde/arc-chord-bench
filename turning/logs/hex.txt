@@ -1,0 +1,9 @@
+hex                    n=   94 b= 10.30 c=-0.312 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.177 max tilt 58.15 identity err +0.0e+00 | bJ=  5.42 <= cost=  10.58 <= K*waste= 167.14
+hex                    n=   96 b= 10.30 c=-0.118 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.689 max tilt 41.59 identity err +0.0e+00 | bJ=  5.42 <= cost=  11.19 <= K*waste= 149.90
+hex                    n=   96 b= 10.30 c=-0.118 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.079 max tilt 60.85 identity err +0.0e+00 | bJ=  5.42 <= cost=  11.05 <= K*waste= 149.90
+hex                    n=  389 b= 20.70 c=-0.029 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.017 max tilt 60.93 identity err +0.0e+00 | bJ= 10.90 <= cost=  23.41 <= K*waste= 285.39
+hex                    n=  387 b= 20.70 c=-0.125 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.403 max tilt 48.08 identity err +0.0e+00 | bJ= 10.90 <= cost=  23.33 <= K*waste= 302.63
+hex                    n=  389 b= 20.70 c=-0.029 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.167 max tilt 56.14 identity err +5.7e-14 | bJ= 10.90 <= cost=  23.41 <= K*waste= 285.39
+hex                    n=  991 b= 33.10 c=-0.109 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.247 max tilt 52.88 identity err -2.3e-13 | bJ= 17.43 <= cost=  37.90 <= K*waste= 479.22
+hex                    n=  993 b= 33.10 c=-0.049 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.100 max tilt 57.71 identity err -1.1e-13 | bJ= 17.43 <= cost=  37.90 <= K*waste= 461.98
+hex                    n=  996 b= 33.10 c= 0.042 | missed 0 bad 0 turn/2pi 1.000000 min psi*b 1.153 max tilt 55.93 identity err -1.1e-13 | bJ= 17.43 <= cost=  38.09 <= K*waste= 436.13

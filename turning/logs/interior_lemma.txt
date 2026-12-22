@@ -1,0 +1,5 @@
+exact value at the half-square is >= 0: True
+half-square neighbourhood: True
+all boxes proved: True | boxes 7506 | depth 18 | by value/near equilateral/near half-square [3801, 5, 11]
+seconds 2.5
+interior lemma proved
