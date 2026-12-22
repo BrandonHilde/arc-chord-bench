@@ -3,9 +3,11 @@
 How many points fit on a sphere if any two must be at least a given distance apart? This is the Tammes problem (1930). The answer
 is known exactly only for up to 14 points and for 24. This folder has a new general limit for large numbers of points.
 
-**Status (22 December 2026): proved on paper, not yet in Lean.** The proof is in [`PROOF.md`](PROOF.md), about two pages. It was found and
-written by an AI model (Claude) working with the repository owner. A second AI model re-derived every step and found one false sentence,
-which is repaired. One step, the main inequality for triangles, is already proved in Lean. No mathematician has reviewed the proof yet.
+**Status (22 December 2026): proved in Lean, with a slightly larger constant.** The theorem is `sphere_bound` in
+[`SphereGeneral.lean`](../lean/CirclePacking/SphereGeneral.lean). Lean has checked every step, with no gaps and only its three standard axioms.
+The Lean version ends in `+ 12`, the proof on paper ([`PROOF.md`](PROOF.md), about two pages) in `+ 3.6`; everything else is the same.
+Both were found and written by an AI model (Claude) working with the repository owner. A second AI model re-derived the paper proof and found one
+false sentence, which is repaired. No mathematician has reviewed this yet.
 
 ## The statement
 
@@ -14,7 +16,8 @@ Take a sphere of radius R and points on it with straight-line distances of at le
     N ≤ (2π/√3)·R² − c·R + 3.6,      c = 3π(2 − √3)/√69 ≈ 0.304.
 
 The first term is what a perfect honeycomb would give. The general limit of László Fejes Tóth (1943) has the same first term and no term with R.
-So the new limit is stronger from 839 points on, and the difference grows like 0.16·√N:
+So the new limit is stronger from 839 points on (from 6,656 points on with the constant 12 that is proved in Lean), and the difference grows
+like 0.16·√N. With the constant 3.6:
 
 | points | at the largest spacing the 1943 limit allows, the new limit allows |
 |---|---|
@@ -41,9 +44,26 @@ There is no wall here, so the proof is much shorter than the one for circles in 
 
 | part | how |
 |---|---|
-| price of a turned triangle (section 1) | Lean, `interior_lemma` |
-| all other steps | on paper; re-derived by a second AI model |
+| the theorem with `+ 12`, for every radius and every set of points | Lean, `sphere_bound` |
+| the smaller constant 3.6 | on paper; re-derived by a second AI model |
 | every step, on actual point sets | `check_sphere.py`: 15 sets with 65 to 2,657 points, every step holds. Sets that break the assumptions fail, as they should. A test, not a proof |
+
+## The Lean proof
+
+It uses no convex hull and no topology. A face is a triple of points with all other points below its plane.
+
+| file in `lean/CirclePacking` | content |
+|---|---|
+| `SphereMeasure` | the size of a cap, and how often a random circle separates two points |
+| `SphereFaces` | the faces: each side has a face on both sides; the two opposite angles are not both obtuse |
+| `SphereCurvature` | the curvature at a point is the chance to be the highest point in a random direction; total 4π; 2N − 4 faces; turning around any set of points |
+| `SphereAverage`, `SphereMean` | the average over all circles of one size |
+| `SphereTriangle` | the price of a turned triangle, and what is passed across long sides |
+| `SphereArea` | the total area of the faces, by pyramids inside the ball |
+| `SphereBound` | the numbers |
+| `SphereGeneral` | from any set of points to points in general position, and the theorem |
+
+The constant is 12 and not 3.6 because the area of the faces is compared with the volume of the ball, which is simpler but costs about 7.3 points.
 
 ## Limits
 

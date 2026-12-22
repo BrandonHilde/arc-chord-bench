@@ -29,3 +29,12 @@ import CirclePacking.TurningRing
 import CirclePacking.TurningRound
 import CirclePacking.TurningMain
 import CirclePacking.TurningTheorem
+import CirclePacking.SphereMeasure
+import CirclePacking.SphereFaces
+import CirclePacking.SphereCurvature
+import CirclePacking.SphereAverage
+import CirclePacking.SphereMean
+import CirclePacking.SphereTriangle
+import CirclePacking.SphereArea
+import CirclePacking.SphereBound
+import CirclePacking.SphereGeneral
