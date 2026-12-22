@@ -1,8 +1,9 @@
 # Proof: a round wall always wastes a fixed share of its edge bonus
 
-Status: written 21 December 2026. Paper proof plus one computer-checked lemma (`interior_lemma.py`).
+Status: written 21 December 2026. Paper proof. The interior lemma (section 9) is fully proved in Lean.
 Checked line by line by a second reader (an AI model), who found one gap, now filled (the two cases under "Witness").
-Not peer reviewed. Only parts are formalised in Lean (`lean/CirclePacking/Turning.lean`).
+Not peer reviewed. Only parts are formalised in Lean
+(`lean/CirclePacking/Turning.lean`: 3(a) and (5); `TurningInterior.lean`: the interior lemma).
 
 ## Statement
 
@@ -132,7 +133,7 @@ obtuse angle and −t(side) for every other side. Then
 
 (6) cost(Δ) ≤ K (area Δ − √3 + Σ_sides s(side)).
 
-Equality: the equilateral triangle of side 2 and the half-square (2√2, 2, 2). Proof: `interior_lemma.py`, see section 9.
+Equality: the equilateral triangle of side 2 and the half-square (2√2, 2, 2). Proof: section 9.
 
 **Sum.** Add (6) over T′ and (5) over Λ. An obtuse Δ ∈ T′ receives t(a) through its longest side a. Across that side is
 either a leaf, which pays t(a) in (5), or a triangle of T′. In that triangle the angle opposite a is < π/2, because
@@ -172,19 +173,37 @@ By (7) and (8), E + Σ G_f ≥ (J/K) b − O(1). Put this in (4):
 
     n ≤ πb²/(2√3) + (π/2 − J/(2√3 K)) b + O(1),   J/(2√3 K) = √3(√3 − √2)(√2 − 1)(2 − √3) = ε.  ∎
 
-## 9. The interior lemma by computer
+## 9. Proof of the interior lemma
 
-Let A ≥ B ≥ C, with shortest side c. Sides ≥ 2 and circumradius ≤ 2 give sin C ≥ 1/2, so C = π/3 − u with 0 ≤ u ≤ π/6,
-B = C + (3/2)su with s ∈ [0, 1], and c = 2 + r(4 sin C − 2) with r ∈ [0, 1]. This describes every such triangle, and
-the parameter region is a box. `interior_lemma.py` splits it until each piece is settled in one of three ways, in interval arithmetic
-with outward rounding (`mpmath.iv`):
+In Lean this is `interior_lemma` (`lean/CirclePacking/TurningInterior.lean`). An independent check by interval arithmetic, written
+before this proof was found, is in `interior_lemma.py`.
 
-1. the difference F of the two sides of (6), divided by K, is positive on the piece;
-2. u is small, A ≤ π/2 and the longest side is below 2√2, so every t is 0 and d(A) = A − π/3: F ≥ (√3/4)c² − √3 + u·(positive number), from a bound on the u-derivative of the area;
-3. the piece is near the half-square. F has two branches, A ≤ π/2 and A > π/2. With coordinates c, A, w = (B − C)/2, both branches
-   increase in c and in w, the first decreases in A and the second increases in A. Within its branch, lower c to 2, then w to 0, then
-   move A to π/2. There a = 2√2 and t(a) = 0, so the branches agree. So F is at least its value at the half-square, which is 2 − √3 − (2/3)/K = 0. The program
-   confirms the signs of the derivatives by intervals and the value 0 by exact arithmetic in ℚ(√3).
+Let A ≥ B ≥ C be opposite a ≥ b ≥ c. Sides ≥ 2 and circumradius ≤ 2 give sin C ≥ 1/2, so C ≥ π/6; the upper bound on the
+circumradius is used only for this. Put q = 1/(πK), so q·π/6 = (2 − √3)/4 ≈ 0.067, and P = π·cost. We must show
+√3 + qP ≤ area + (t(a) if A > π/2, else −t(a)) − t(b) − t(c).
+
+**Step 1: c = 2, compared with the isosceles triangle.** Now the area is b sin A. Let a₀ = 4 sin(A/2), the longest side of the
+triangle with sides 2, 2 and top angle A. Two facts: a₀ ≤ a if A ≥ π/2, and a ≤ a₀ + (b − 2) cos C, because
+a = b cos C + 2 cos B and cos B + cos C ≤ 2 sin(A/2).
+
+*Isosceles, A ≤ π/2.* √3 + 4q(A − π/3) ≤ 2 sin A: the sine is concave, and both ends A = π/3, π/2 are equalities.
+*Isosceles, A ≥ π/2.* With x = (A − π/2)/(π/6), concavity gives 2 sin A ≥ 2(1 − x) + √3x, and the claim reduces to
+t(a₀) ≥ (2 − √3) a₀ x/2, which follows from 2√2 + (2√3 − 2√2)x ≤ a₀ ≤ 2√3.
+
+*Obtuse.* Here B ≤ π/3, and P ≤ P₀ + 2(b − 2)(π/3 − C), where P₀ belongs to the isosceles triangle. So the slack is at least
+(b − 2)(sin A − (2 − √3)/2 − 0.335) ≥ 0, using sin A ≥ √3/2 and t(b) ≤ 0.335(b − 2).
+
+*Sharp, B ≤ π/3.* The terms cancel exactly: P = 4(A − π/3) + 2(b − 2)(π/3 − C). If b ≤ 2√2 the slack is at least
+(b − 2)(√3/2 − (2 − √3)/2 − (3/4)(√3/2)) ≥ 0. If b ≥ 2√2, then b cos A ≤ 1 as a ≥ b, so the area is ≥ b − 0.183, and
+t(a) ≤ 1/2 is enough.
+
+*Sharp, B ≥ π/3.* P = 2b(A − π/3) + 2a(B − π/3) ≤ 2a(π/3 − C), and the area is a sin B ≥ (√3/2)a. If a ≤ 2√2, use
+a sin C = 2 sin A ≥ √3 and sin C ≤ √3/2 − 0.45(π/3 − C). If a ≥ 2√2 ≥ b, it is linear in a. If b ≥ 2√2, use area ≥ b − 0.183
+and a − b ≤ 0.708, splitting at b = 3.1.
+
+**Step 2: any c.** Write c = 2(1 + e), e ≥ 0. Step 1 also gives qP + (3/4)(a + b) ≤ 2·area at c = 2 in the sharp case, and the same
+without a in the obtuse case. Scaling by 1 + e multiplies the area by 1 + 2e + e², P by 1 + e, and raises t(a) and t(b) by at most
+(3/4)ea and (3/4)eb. The part 2e·area pays for these, and e²·area ≥ √3e² ≥ t(2 + 2e) pays for the shortest side. ∎
 
 ## 10. What this does not show
 

@@ -2,9 +2,8 @@
 
 This folder has one general statement about packing n equal circles in a circle, for all large n at once.
 
-**Status (21 December 2026):** a paper proof ([`PROOF.md`](PROOF.md)) with one lemma checked by a program using
-guaranteed interval arithmetic. Two steps are also checked in Lean. A second reader (an AI model) checked the proof line by line,
-wrote an independent program for the lemma, and found one gap, now filled. The whole proof is not in Lean and has not been peer
+**Status (21 December 2026):** a paper proof ([`PROOF.md`](PROOF.md)). Its main inequality and two other steps are proved in Lean. A second reader (an AI model) checked the proof line by line,
+wrote an independent program for the main inequality, and found one gap, now filled. The whole proof is not in Lean and has not been peer
 reviewed by a mathematician.
 
 ## The statement
@@ -41,13 +40,15 @@ the rows change direction inside, which needs gaps in the honeycomb. The proof p
 | part | how |
 |---|---|
 | the argument | on paper, `PROOF.md` |
-| waste per turned triangle (interior lemma) | `interior_lemma.py`: every allowed triangle, 7,506 boxes, interval arithmetic, 3 seconds |
+| waste per turned triangle (interior lemma, the main inequality) | Lean, `interior_lemma`; and separately `interior_lemma.py`, interval arithmetic, 3 seconds |
 | edges at the wall are never steeper than 60° (the angle estimate) | Lean, `tilt_le` |
 | waste at the wall (inequality 5) | Lean, `wall_inequality` |
 | the constant and the half-square equality | Lean, `epsilon_eq`, `epsilon_gt`, `half_square_tight` |
 | every step, on 33 actual packings | `check_steps.py`, logs in `logs/`; a test, not a proof |
 
-The Lean file is `lean/CirclePacking/Turning.lean` (no `sorry`, standard axioms only).
+The Lean files are `Turning.lean` and `TurningInterior.lean` in `lean/CirclePacking/` (no `sorry`, standard axioms only).
+
+Not in Lean: triangulating the centres, stripping the wall triangles, the counting identity, and the averaging over lines.
 
 ## Limits
 
@@ -74,6 +75,6 @@ Böröczky's book *Finite Packing and Covering* (2004), a likely place for relat
 ## Run it
 
 ```
-../.venv/bin/python interior_lemma.py       # the computer-checked lemma
+../.venv/bin/python interior_lemma.py       # the second check of the interior lemma
 ../.venv/bin/python check_steps.py 1 hex    # the steps on honeycomb packings; also: ring, random
 ```
