@@ -11,8 +11,8 @@ import Mathlib.Tactic
 * `half_square_tight`, `epsilon_eq`, `epsilon_gt`: exact identities and a numerical bound for the
   constants `K` and `J`.
 
-These are self-contained statements about real numbers. They do not by themselves prove a bound on the
-number of circles in a packing.
+These are self-contained statements about real numbers. The bound on the number of circles that uses them is
+`turning_bound` in `TurningTheorem.lean`.
 -/
 
 namespace CirclePacking.Turning
