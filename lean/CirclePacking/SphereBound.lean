@@ -4,7 +4,7 @@ import CirclePacking.SphereArea
 /-!
 # The bound for points in general position
 
-`bound R = 2 π / √3 R² - c R + 12` with `c = 3 π (2 - √3) / √69`.
+`bound R = 2 π / √3 R² - c R + 3.6` with `c = 3 π (2 - √3) / √69`.
 
 * `card_four`: at most `4 R²` points, by disjoint caps; enough for small spheres;
 * `Conf.bound`: the bound for points in general position that leave no room for a further point.
@@ -21,7 +21,7 @@ variable {X : Finset E} {R : ℝ}
 /-- The gain for each unit of the radius. -/
 def gain : ℝ := 3 * π * (2 - √3) / √69
 
-def bound (R : ℝ) : ℝ := 2 * π / √3 * R ^ 2 - gain * R + 12
+def bound (R : ℝ) : ℝ := 2 * π / √3 * R ^ 2 - gain * R + 3.6
 
 lemma sqrt3_bounds : 1.73205 < √3 ∧ √3 < 1.73206 :=
   ⟨lt_sqrt_of_sq_lt (by norm_num), (sqrt_lt' (by norm_num)).2 (by norm_num)⟩
@@ -47,7 +47,7 @@ lemma gain_eq : 2 * π / (√3 * K) / √23 = gain := by
   field_simp
   linear_combination h3
 
-lemma gain_bounds : 0.303 < gain ∧ gain < 0.305 := by
+lemma gain_bounds : 0.303 < gain ∧ gain < 0.3041 := by
   have h1 := pi_gt_d4
   have h2 := pi_lt_d4
   obtain ⟨h3, h4⟩ := sqrt3_bounds
@@ -171,22 +171,18 @@ lemma angle_le (C : Conf X R) (hR : 2 < R) {y w : E} (hy : y ∈ X) (hw : w ∈ 
   have h6 := mul_le_mul_of_nonneg_left c1 t0
   nlinarith
 
-/-- The area part, with `F = 6 N - 12`. -/
-lemma area_half (C : Conf X R) (hR : 2 < R) (sat : ∀ p : E, ‖p‖ = R → ∃ x ∈ X, ‖x - p‖ < 2) :
-    ∑ f ∈ flags X, ‖nor f.1 f.2.1 f.2.2‖ / 2 ≤ 12 * π * (R ^ 2 + 2 + 4 / (R ^ 2 - 2)) := by
-  have R0 := C.R0
-  have h := area_sum C hR sat
-  have q0 : 0 < R ^ 2 - 2 := by nlinarith
-  have e : R - 2 / R = (R ^ 2 - 2) / R := by field_simp
-  rw [e, div_mul_eq_mul_div, div_le_iff₀ R0] at h
-  have e2 : 12 * π * (R ^ 2 + 2 + 4 / (R ^ 2 - 2)) = 12 * π * R ^ 4 / (R ^ 2 - 2) := by field_simp; ring
-  rw [← sum_div, e2, le_div_iff₀ q0]
-  linarith
+/-- The area part. -/
+lemma area_half (C : Conf X R) (hR : 2.6 ≤ R) (sat : ∀ p : E, ‖p‖ = R → ∃ x ∈ X, ‖x - p‖ < 2)
+    (sep : ∀ x ∈ X, ∀ y ∈ X, x ≠ y → 2 ≤ ‖x - y‖) :
+    ∑ f ∈ flags X, ‖nor f.1 f.2.1 f.2.2‖ / 2 ≤ 12 * π * R ^ 2 := by
+  have h := area_sum C hR sat sep
+  rw [← sum_div]; linarith
 
-theorem core (C : Conf X R) (hR : 2 < R) (sat : ∀ p : E, ‖p‖ = R → ∃ x ∈ X, ‖x - p‖ < 2)
+theorem core (C : Conf X R) (h26 : 2.6 ≤ R) (sat : ∀ p : E, ‖p‖ = R → ∃ x ∈ X, ‖x - p‖ < 2)
     (sep : ∀ x ∈ X, ∀ y ∈ X, x ≠ y → 2 ≤ ‖x - y‖) {ρ : ℝ} (ρ0 : 0 < ρ)
     (hρ : ρ + arccos (1 - 2 / R ^ 2) ≤ arccos (11 / 12)) :
-    12 * π / K * (tan (ρ / 2) * √(R ^ 2 - 4)) + √3 * (6 * X.card - 12) ≤ 12 * π * (R ^ 2 + 2 + 4 / (R ^ 2 - 2)) := by
+    12 * π / K * (tan (ρ / 2) * √(R ^ 2 - 4)) + √3 * (6 * X.card - 12) ≤ 12 * π * R ^ 2 := by
+  have hR : 2 < R := by linarith
   have hp := pi_pos
   have K0 : 0 < K := by unfold K; positivity
   have a1 : arccos (11 / 12) ≤ π / 2 := arccos_le_pi_div_two.2 (by norm_num)
@@ -198,7 +194,7 @@ theorem core (C : Conf X R) (hR : 2 < R) (sat : ∀ p : E, ‖p‖ = R → ∃ x
     rw [h1]
     nlinarith [sin_le_one (ang x y w)]
   have h2 := cost_le C hR sat sep
-  have h3 := area_half C hR sat
+  have h3 := area_half C h26 sat sep
   rw [card_flags C] at h2
   have s0 : 0 < sin (ρ / 2) := sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
   have c0 : 0 < cos (ρ / 2) := cos_pos_of_mem_Ioo ⟨by linarith, by linarith⟩
@@ -229,13 +225,14 @@ theorem core (C : Conf X R) (hR : 2 < R) (sat : ∀ p : E, ‖p‖ = R → ∃ x
   linarith
 
 /-- The same without the misalignment. -/
-theorem core_plain (C : Conf X R) (hR : 2 < R) (sat : ∀ p : E, ‖p‖ = R → ∃ x ∈ X, ‖x - p‖ < 2)
+theorem core_plain (C : Conf X R) (h26 : 2.6 ≤ R) (sat : ∀ p : E, ‖p‖ = R → ∃ x ∈ X, ‖x - p‖ < 2)
     (sep : ∀ x ∈ X, ∀ y ∈ X, x ≠ y → 2 ≤ ‖x - y‖) :
-    √3 * (6 * X.card - 12) ≤ 12 * π * (R ^ 2 + 2 + 4 / (R ^ 2 - 2)) := by
+    √3 * (6 * X.card - 12) ≤ 12 * π * R ^ 2 := by
+  have hR : 2 < R := by linarith
   have hp := pi_pos
   have K0 : 0 < K := by unfold K; positivity
   have h2 := cost_le C hR sat sep
-  have h3 := area_half C hR sat
+  have h3 := area_half C h26 sat sep
   rw [card_flags C] at h2
   have h1 : 0 ≤ ∑ f ∈ flags X, (‖f.1 - f.2.2‖ + ‖f.2.1 - f.1‖ - ‖f.2.2 - f.2.1‖) * d6 (ang f.1 f.2.1 f.2.2) := by
     refine sum_nonneg fun f _ => mul_nonneg ?_ (d6_nonneg _)
@@ -245,14 +242,34 @@ theorem core_plain (C : Conf X R) (hR : 2 < R) (sat : ∀ p : E, ‖p‖ = R →
   have h5 := (mul_nonneg_iff_of_pos_left (by positivity : 0 < π * K / 3)).1 h4
   linarith
 
-/-- The size of the circles, for `R ≥ 8`. -/
-lemma circle_size (hR : 8 ≤ R) : ∃ ρ : ℝ, 0 < ρ ∧ ρ + arccos (1 - 2 / R ^ 2) ≤ arccos (11 / 12) ∧
-    R / √23 - 1.12 ≤ tan (ρ / 2) * √(R ^ 2 - 4) := by
+lemma size_quad (u : ℝ) : 441 / 1000 * u - 24 / 23 * (101 / 100) * (21 / 10) * u ^ 2 ≤ 3 / 100 := by
+  nlinarith [sq_nonneg (u - 1 / 10)]
+
+lemma size_num {R : ℝ} (R0 : 0 < R) : R / √23 - 1.09 ≤ (1 / √23 - 24 / 23 * (1.01 / R)) * (R - 2.1 / R) := by
+  obtain ⟨l1, _⟩ := sqrt23_bounds
+  have r0 : 0 < √23 := by positivity
+  obtain ⟨u, hu⟩ : ∃ u, u = 1 / R := ⟨_, rfl⟩
+  obtain ⟨s, hs⟩ : ∃ s, s = 1 / √23 := ⟨_, rfl⟩
+  have u0 : 0 < u := by rw [hu]; positivity
+  have uR : u * R = 1 := by rw [hu]; field_simp
+  have s1 : s ≤ 21 / 100 := by rw [hs, div_le_iff₀ r0]; linarith
+  have q := size_quad u
+  have m := mul_le_mul_of_nonneg_left s1 u0.le
+  have e : (1 / √23 - 24 / 23 * (1.01 / R)) * (R - 2.1 / R) =
+      R * s - 24 / 23 * (101 / 100) - 21 / 10 * (u * s) + 24 / 23 * (101 / 100) * (21 / 10) * u ^ 2 := by
+    rw [← hs, show 1.01 / R = 101 / 100 * u by rw [hu]; ring, show 2.1 / R = 21 / 10 * u by rw [hu]; ring]
+    linear_combination (-(24 / 23) * (101 / 100)) * uR
+  rw [e, show R / √23 = R * s by rw [hs]; ring]
+  norm_num at q ⊢; linarith
+
+/-- The size of the circles, for `R ≥ 5.25`. -/
+lemma circle_size (hR : 5.25 ≤ R) : ∃ ρ : ℝ, 0 < ρ ∧ ρ + arccos (1 - 2 / R ^ 2) ≤ arccos (11 / 12) ∧
+    R / √23 - 1.09 ≤ tan (ρ / 2) * √(R ^ 2 - 4) := by
   have R0 : 0 < R := by linarith
   have hp := pi_gt_three
   obtain ⟨δ, hδ⟩ : ∃ δ, δ = 1.01 / R := ⟨_, rfl⟩
   have d0 : 0 < δ := by rw [hδ]; positivity
-  have d1 : δ ≤ 0.12625 := by rw [hδ, div_le_iff₀ R0]; linarith
+  have d1 : δ ≤ 0.1924 := by rw [hδ, div_le_iff₀ R0]; linarith
   have dR : δ * R = 1.01 := by rw [hδ]; field_simp
   have i2 : 2 / R ^ 2 = 2 / 1.0201 * δ ^ 2 := by rw [hδ]; field_simp; norm_num
   -- the angular distance to the nearest point
@@ -263,8 +280,8 @@ lemma circle_size (hR : 8 ≤ R) : ∃ ρ : ℝ, 0 < ρ ∧ ρ + arccos (1 - 2 /
     rw [abs_of_pos (by linarith : 0 < 2 * δ)] at this
     have := (abs_le.1 this).2
     rw [i2]
-    have q1 : δ ^ 2 ≤ 0.016 := by nlinarith
-    have q2 : δ ^ 4 ≤ 0.016 * δ ^ 2 := by nlinarith [sq_nonneg δ]
+    have q1 : δ ^ 2 ≤ 0.0371 := by nlinarith
+    have q2 : δ ^ 4 ≤ 0.0371 * δ ^ 2 := by nlinarith [sq_nonneg δ]
     have q3 : 0 < δ ^ 2 := by positivity
     norm_num at q2 ⊢
     nlinarith
@@ -315,68 +332,51 @@ lemma circle_size (hR : 8 ≤ R) : ∃ ρ : ℝ, 0 < ρ ∧ ρ + arccos (1 - 2 /
     rw [e1]; linarith
   obtain ⟨l1, l2⟩ := sqrt23_bounds
   have p0 : 0 ≤ 1 / √23 - 24 / 23 * δ := by
-    have : 0.2 ≤ 1 / √23 := by rw [le_div_iff₀ r0]; linarith
+    have : 0.208 ≤ 1 / √23 := by rw [le_div_iff₀ r0]; linarith
     linarith
   have m := mul_le_mul t1 q1 (by
     have : 2.1 / R ≤ 1 := by rw [div_le_one R0]; linarith
     linarith) (p0.trans t1)
   refine le_trans ?_ m
-  have e3 : (1 / √23 - 24 / 23 * δ) * (R - 2.1 / R) =
-      R / √23 - 24 / 23 * 1.01 - 2.1 / R * (1 / √23) + 24 / 23 * δ * (2.1 / R) := by
-    rw [← dR]; ring
-  have e4 : 2.1 / R * (1 / √23) ≤ 0.2625 * 0.21 := by
-    refine mul_le_mul ?_ ?_ (by positivity) (by norm_num)
-    · rw [div_le_iff₀ R0]; linarith
-    · rw [div_le_iff₀ r0]; linarith
-  have e5 : 0 ≤ 24 / 23 * δ * (2.1 / R) := by positivity
-  rw [e3]; norm_num at e4 ⊢; linarith
+  rw [hδ]; exact size_num R0
 
 /-- The bound for points in general position. -/
-theorem Conf.bound (C : Conf X R) (hR : 5 ≤ R) (sat : ∀ p : E, ‖p‖ = R → ∃ x ∈ X, ‖x - p‖ < 2)
+theorem Conf.bound (C : Conf X R) (hR : 2.6 ≤ R) (sat : ∀ p : E, ‖p‖ = R → ∃ x ∈ X, ‖x - p‖ < 2)
     (sep : ∀ x ∈ X, ∀ y ∈ X, x ≠ y → 2 ≤ ‖x - y‖) : (X.card : ℝ) ≤ Sphere.bound R := by
   have hp := pi_pos
   have R0 := C.R0
   have K0 : 0 < K := by unfold K; positivity
   have r3 : 0 < √3 := by positivity
   obtain ⟨g1, g2⟩ := gain_bounds
-  obtain ⟨l1, l2⟩ := lead_bounds
   obtain ⟨L, hL⟩ : ∃ L, L = 2 * π / √3 := ⟨_, rfl⟩
   have eL : 12 * π = 6 * √3 * L := by rw [hL]; field_simp; ring
-  have q0 : 0 < R ^ 2 - 2 := by nlinarith
   unfold Sphere.bound
-  rw [← hL] at l1 l2 ⊢
-  by_cases h8 : R ≤ 8
-  · have h := core_plain C (by linarith) sat sep
-    have h1 : (X.card : ℝ) ≤ 2 + L * (R ^ 2 + 2 + 4 / (R ^ 2 - 2)) := by
+  rw [← hL]
+  by_cases h8 : R ≤ 5.25
+  · have h := core_plain C hR sat sep
+    have h1 : (X.card : ℝ) ≤ 2 + L * R ^ 2 := by
       rw [eL] at h
-      have : 6 * √3 * X.card ≤ 6 * √3 * (2 + L * (R ^ 2 + 2 + 4 / (R ^ 2 - 2))) := by linarith
+      have : 6 * √3 * X.card ≤ 6 * √3 * (2 + L * R ^ 2) := by linarith
       exact le_of_mul_le_mul_left this (by positivity)
-    have h2 : 14.511 / (R ^ 2 - 2) ≤ 2.7446 - 0.305 * R := by
-      rw [div_le_iff₀ q0]
-      nlinarith [mul_nonneg (sub_nonneg.2 hR) (sub_nonneg.2 h8), mul_nonneg (mul_nonneg (sub_nonneg.2 hR) (sub_nonneg.2 h8)) R0.le]
-    have h3 : L * (4 / (R ^ 2 - 2)) ≤ 14.511 / (R ^ 2 - 2) := by
-      rw [← mul_div_assoc]; gcongr; linarith
     nlinarith
   · push Not at h8
     obtain ⟨ρ, ρ0, h1, h2⟩ := circle_size h8.le
-    have h := core C (by linarith) sat sep ρ0 h1
+    have h := core C hR sat sep ρ0 h1
     have m := mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ 12 * π / K)
     obtain ⟨M, hM⟩ : ∃ M, M = 2 * π / (√3 * K) := ⟨_, rfl⟩
     have eM : 12 * π / K = 6 * √3 * M := by rw [hM]; field_simp; ring
     have eG : M / √23 = gain := by rw [hM]; exact gain_eq
-    have hh : (X.card : ℝ) ≤ 2 + L * (R ^ 2 + 2 + 4 / (R ^ 2 - 2)) - M * (R / √23 - 1.12) := by
-      have : 6 * √3 * X.card ≤ 6 * √3 * (2 + L * (R ^ 2 + 2 + 4 / (R ^ 2 - 2)) - M * (R / √23 - 1.12)) := by
+    have hh : (X.card : ℝ) ≤ 2 + L * R ^ 2 - M * (R / √23 - 1.09) := by
+      have : 6 * √3 * X.card ≤ 6 * √3 * (2 + L * R ^ 2 - M * (R / √23 - 1.09)) := by
         rw [eM] at m h; rw [eL] at h; linarith
       exact le_of_mul_le_mul_left this (by positivity)
-    have e : M * (R / √23 - 1.12) = gain * R - 1.12 * M := by rw [← eG]; ring
-    have M2 : M ≤ 1.4628 := by
+    have e : M * (R / √23 - 1.09) = gain * R - 1.09 * M := by rw [← eG]; ring
+    have M2 : M ≤ 1.46 := by
       obtain ⟨_, l⟩ := sqrt23_bounds
       have : M = gain * √23 := by rw [← eG]; field_simp
       rw [this]; nlinarith
-    have h3 : L * (4 / (R ^ 2 - 2)) ≤ 0.2341 := by
-      rw [← mul_div_assoc, div_le_iff₀ q0]; nlinarith
     rw [e] at hh
-    nlinarith
+    norm_num at hh ⊢; linarith
 
 end
 

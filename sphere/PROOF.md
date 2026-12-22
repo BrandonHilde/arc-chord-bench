@@ -2,8 +2,8 @@
 
 Status: written 22 December 2026 by an AI model (Claude). A second AI model re-derived every step. It found one false sentence, in section 2, now
 repaired (the case of two triangles in one plane). Not reviewed by a mathematician. The theorem is also
-proved in Lean, with 12 in place of 3.6 (`sphere_bound` in `lean/CirclePacking/SphereGeneral.lean`). The Lean proof follows the steps below, except that it
-bounds the area of the faces by the volume of the ball instead of the area of the sphere. The constant 3.6 itself is on paper only.
+proved in Lean, with the same constants and for every radius (`sphere_bound` in `lean/CirclePacking/SphereGeneral.lean`). The Lean proof follows the
+steps below, except for the comparison of the area of the faces with the area of the sphere; see [`README.md`](README.md).
 
 ## Statement
 

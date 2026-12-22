@@ -315,7 +315,7 @@ lemma fill (hR : 1 ≤ R) {Y₀ : Finset E} (h₀ : Good R Y₀) :
   rw [card_insert_of_notMem huY, hc] at this
   omega
 
-lemma good_bound (hR : 5 < R) {Y : Finset E} (h : Good R Y) (hf : ∀ z : E, ‖z‖ = R → ∃ y ∈ Y, ‖y - z‖ ≤ 2) :
+lemma good_bound (hR : 2.6 < R) {Y : Finset E} (h : Good R Y) (hf : ∀ z : E, ‖z‖ = R → ∃ y ∈ Y, ‖y - z‖ ≤ 2) :
     (Y.card : ℝ) ≤ bound R := by
   classical
   obtain ⟨G, hs⟩ := h
@@ -332,7 +332,7 @@ lemma good_bound (hR : 5 < R) {Y : Finset E} (h : Good R Y) (hf : ∀ z : E, ‖
     by_cases hne : y = y'
     · exact Eventually.of_forall fun l h => absurd hne h
     · exact (ev _ _ (hs y hy y' hy' hne)).mono fun l hl _ => hl
-  obtain ⟨l, ⟨h1, h2⟩, h3⟩ := ((e1.and (ev R 5 hR)).and
+  obtain ⟨l, ⟨h1, h2⟩, h3⟩ := ((e1.and (ev R 2.6 hR)).and
     (self_mem_nhdsWithin : Set.Iio (1 : ℝ) ∈ 𝓝[<] 1)).exists
   have l0 : 0 < l := by by_contra hh; push Not at hh; nlinarith
   have inj : Function.Injective fun z : E => l • z := smul_right_injective E l0.ne'
@@ -382,9 +382,9 @@ lemma good_bound (hR : 5 < R) {Y : Finset E} (h : Good R Y) (hf : ∀ z : E, ‖
   exact this.trans (bound_mono (by linarith) (by nlinarith))
 
 /-- **Points on a sphere.** If `N` points on a sphere of radius `R` have distances at least 2, then
-`N ≤ 2 π / √3 R² - c R + 12` with `c = 3 π (2 - √3) / √69 = 0.304…`. -/
+`N ≤ 2 π / √3 R² - c R + 3.6` with `c = 3 π (2 - √3) / √69 = 0.304…`. -/
 theorem sphere_bound (X : Finset E) (on : ∀ x ∈ X, ‖x‖ = R) (sep : ∀ x ∈ X, ∀ y ∈ X, x ≠ y → 2 ≤ ‖x - y‖) :
-    (X.card : ℝ) ≤ 2 * π / √3 * R ^ 2 - 3 * π * (2 - √3) / √69 * R + 12 := by
+    (X.card : ℝ) ≤ 2 * π / √3 * R ^ 2 - 3 * π * (2 - √3) / √69 * R + 3.6 := by
   change (X.card : ℝ) ≤ bound R
   obtain ⟨g1, g2⟩ := gain_bounds
   obtain ⟨l1, l2⟩ := lead_bounds
@@ -399,7 +399,7 @@ theorem sphere_bound (X : Finset E) (on : ∀ x ∈ X, ‖x‖ = R) (sep : ∀ x
       exact_mod_cast this
     unfold bound
     nlinarith [sq_nonneg R]
-  rcases le_or_gt R (5.2 : ℝ) with h2 | h2
+  rcases le_or_gt R (2.7 : ℝ) with h2 | h2
   · refine (card_four h1 on sep).trans ?_
     unfold bound; nlinarith
   · have key : ∀ δ : ℝ, 0 < δ → (X.card : ℝ) ≤ bound ((1 + δ) * R) := by

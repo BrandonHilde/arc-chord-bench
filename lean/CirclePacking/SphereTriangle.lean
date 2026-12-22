@@ -61,6 +61,29 @@ lemma sin_ang (x y w : E) : sin (ang x y w) * (‖y - x‖ * ‖x - w‖) = ‖n
   simp only [inner_eq]
   simp [nor, cr, dot]; ring
 
+/-- The product of the sides, the area and the height of the plane. -/
+lemma circum (C : Conf X R) (h : Face X x y w) :
+    (‖w - y‖ * ‖x - w‖ * ‖y - x‖) ^ 2 = 4 * (‖nor x y w‖ ^ 2 * R ^ 2 - det x y w ^ 2) := by
+  have e1 : 2 * dot x (y - x) = -dot (y - x) (y - x) := by
+    have h1 := C.round x h.hx
+    have h2 := C.round y h.hy
+    have : dot y y = dot x x + 2 * dot x (y - x) + dot (y - x) (y - x) := by simp [dot]; ring
+    linarith
+  have e2 : 2 * dot x (w - x) = -dot (w - x) (w - x) := by
+    have h1 := C.round x h.hx
+    have h2 := C.round w h.hw
+    have : dot w w = dot x x + 2 * dot x (w - x) + dot (w - x) (w - x) := by simp [dot]; ring
+    linarith
+  have e3 : dot (nor x y w) (nor x y w) * dot x x - det x y w ^ 2 = dot x (w - x) ^ 2 * dot (y - x) (y - x) -
+      2 * dot x (y - x) * dot x (w - x) * dot (y - x) (w - x) + dot x (y - x) ^ 2 * dot (w - x) (w - x) := by
+    simp [nor, cr, det, dot]; ring
+  have e5 : dot (w - y) (w - y) = dot (y - x) (y - x) - 2 * dot (y - x) (w - x) + dot (w - x) (w - x) := by
+    simp [dot]; ring
+  have e6 : dot (x - w) (x - w) = dot (w - x) (w - x) := by simp [dot]; ring
+  have e7 : dot x (y - x) = -dot (y - x) (y - x) / 2 := by linarith
+  have e8 : dot x (w - x) = -dot (w - x) (w - x) / 2 := by linarith
+  rw [mul_pow, mul_pow, norm_sq, norm_sq, norm_sq, norm_sq, ← C.round x h.hx, e3, e5, e6, e7, e8]; ring
+
 /-- The law of sines, with the diameter `D < 4` of the circle around a face. -/
 lemma Face.sines (C : Conf X R) (hR : 2 < R) (sat : ∀ p : E, ‖p‖ = R → ∃ x ∈ X, ‖x - p‖ < 2) (h : Face X x y w) :
     ∃ D : ℝ, 0 < D ∧ D < 4 ∧ ‖w - y‖ = D * sin (ang x y w) ∧
@@ -79,26 +102,8 @@ lemma Face.sines (C : Conf X R) (hR : 2 < R) (sat : ∀ p : E, ‖p‖ = R → �
   have hh := height C hR sat h
   obtain ⟨S, hS⟩ : ∃ S, S = ‖nor x y w‖ := ⟨_, rfl⟩
   have h4 : (‖w - y‖ * ‖x - w‖ * ‖y - x‖) ^ 2 < (4 * S) ^ 2 := by
-    have e1 : 2 * dot x (y - x) = -dot (y - x) (y - x) := by
-      have h1 := C.round x h.hx
-      have h2 := C.round y h.hy
-      have : dot y y = dot x x + 2 * dot x (y - x) + dot (y - x) (y - x) := by simp [dot]; ring
-      linarith
-    have e2 : 2 * dot x (w - x) = -dot (w - x) (w - x) := by
-      have h1 := C.round x h.hx
-      have h2 := C.round w h.hw
-      have : dot w w = dot x x + 2 * dot x (w - x) + dot (w - x) (w - x) := by simp [dot]; ring
-      linarith
-    have e3 : dot (nor x y w) (nor x y w) * dot x x - det x y w ^ 2 = dot x (w - x) ^ 2 * dot (y - x) (y - x) -
-        2 * dot x (y - x) * dot x (w - x) * dot (y - x) (w - x) + dot x (y - x) ^ 2 * dot (w - x) (w - x) := by
-      simp [nor, cr, det, dot]; ring
-    have e4 : (‖w - y‖ * ‖x - w‖ * ‖y - x‖) ^ 2 = 4 * (S ^ 2 * R ^ 2 - det x y w ^ 2) := by
-      have e5 : dot (w - y) (w - y) = dot (y - x) (y - x) - 2 * dot (y - x) (w - x) + dot (w - x) (w - x) := by
-        simp [dot]; ring
-      have e6 : dot (x - w) (x - w) = dot (w - x) (w - x) := by simp [dot]; ring
-      have e7 : dot x (y - x) = -dot (y - x) (y - x) / 2 := by linarith
-      have e8 : dot x (w - x) = -dot (w - x) (w - x) / 2 := by linarith
-      rw [mul_pow, mul_pow, norm_sq, norm_sq, norm_sq, hS, norm_sq, ← C.round x h.hx, e3, e5, e6, e7, e8]; ring
+    have e4 := circum C h
+    rw [← hS] at e4
     rw [← hS] at hh S0
     have r1 : 0 < R - 2 / R := by
       have : 2 / R < 1 := by rw [div_lt_one R0]; exact hR
