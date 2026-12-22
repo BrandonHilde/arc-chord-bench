@@ -20,3 +20,4 @@ import CirclePacking.TurningFlags
 import CirclePacking.TurningAngles
 import CirclePacking.TurningCount
 import CirclePacking.TurningLeaf
+import CirclePacking.TurningWaste
