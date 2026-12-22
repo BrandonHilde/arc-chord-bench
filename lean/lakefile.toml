@@ -1,5 +1,5 @@
 name = "CirclePacking"
-defaultTargets = ["CirclePacking"]
+defaultTargets = ["CirclePacking", "Roundness"]
 
 [leanOptions]
 autoImplicit = false
@@ -11,3 +11,6 @@ rev = "v4.33.1"
 
 [[lean_lib]]
 name = "CirclePacking"
+
+[[lean_lib]]
+name = "Roundness"

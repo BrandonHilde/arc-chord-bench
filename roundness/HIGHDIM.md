@@ -13,8 +13,8 @@ So the answer to the question is yes. The shape is a long ellipsoid-like body, s
 negative one. The size 2·10²⁰ comes from the method. Quick numerical
 searches (not included here, and not proof) suggest that S(N, ε) is already below √2 from about N = 14, and rounded simplexes from about dimension 8.
 
-*Status: complete written proof using only exact fractions; `fractions_check.py` confirms the arithmetic. A separate AI review found
-a gap in an earlier version, which is closed here, and no error in this one. Not checked by a mathematician. We found no
+*Status: the theorem is fully proved in Lean ([`lean/Roundness/Main.lean`](../lean/Roundness/Main.lean), `main_theorem`), with no gaps. The written proof below
+is the same argument and uses only exact fractions. Not reviewed by a mathematician. We found no
 earlier answer in the literature, but cannot be certain there is none.*
 
 ## 1. Three basic facts
@@ -122,6 +122,8 @@ For fixed ε, η → 0 as N → ∞ while ℓ > √ε/2, which proves the limit.
 
 ## 5. Checks
 
+- **Lean** proves the theorem as stated for every N ≥ 2·10²⁰: K is convex and compact, its surface is homeomorphic to the sphere, and any two of its points are joined by a
+  curve on it of length at most 1.4 times the chord. To rebuild: `cd lean && lake build Roundness`.
 - `fractions_check.py` recomputes every integral in section 2 with exact fractions, and proves each inequality with exact arithmetic.
 - `attack.py` is a sanity test of the Proposition, not part of the proof. It builds the actual path on the actual surface for random pairs, and hill-climbs to make it as long as
   possible. A quarter of the points have no positive coordinate. For ε from 10⁻² to 10⁻⁶ the path never entered K and never passed the allowed length or energy.

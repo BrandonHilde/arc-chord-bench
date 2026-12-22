@@ -88,14 +88,18 @@ circle of radius 65.
 
 ## Curved surfaces: how small can the worst ratio be?
 
-For any closed surface, take the largest arc ÷ chord over all pairs of its points. A round ball has π/2 = 1.571. The best shape we
-found in the literature is a tall cone with 1.552 (Baader, Studer and Züst, 2019, who ask for the smallest possible value). A
-rounded tetrahedron does better: [`roundness/`](roundness/PROOF.md) has a proof by computer that its worst ratio is **below 1.51**.
-It has not been reviewed by a mathematician.
+For any closed surface, take the largest arc ÷ chord over all pairs of its points. A round ball has π/2 = 1.571. How small can this worst
+ratio be? S. Baader, L. Studer and R. Züst asked this in 2019 ([arXiv:1904.07824](https://arxiv.org/abs/1904.07824)). Three new results are in [`roundness/`](roundness/):
 
-The same paper asks whether the ratio can go down to √2 = 1.414 or lower for a sphere of any dimension. **Yes**: in very high
-dimension it can be below 1.4. [`roundness/HIGHDIM.md`](roundness/HIGHDIM.md) has a complete written proof that uses only exact
-fractions. We found no earlier answer, but cannot be certain there is none, and no mathematician has reviewed it.
+| | Known before | Here | Proof |
+|---|---|---|---|
+| No convex surface in ordinary space can be below | 1.111 | [**1.357**](roundness/LOWER.md) | Lean |
+| No convex surface of any dimension can be below | 1.111 | [**1.262**](roundness/LOWER.md) | Lean |
+| Best shape in ordinary space | 1.552 | [**below 1.51**](roundness/PROOF.md) | by computer (C, not Lean) |
+| Best shape in very high dimension | above √2 = 1.414 | [**below 1.4**](roundness/HIGHDIM.md) | Lean |
+
+The last row answers a question in that paper: can the worst ratio of a sphere, in some dimension, be √2 or smaller? Yes. "Known before" is the best we
+found in the literature. We cannot be certain that nobody did this earlier, and no mathematician has reviewed it.
 
 [`constants/`](constants/README.md) shows which well-known constants are exact arc and chord points, on one graph.
 
