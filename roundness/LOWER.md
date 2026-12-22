@@ -44,7 +44,7 @@ around it, and straight on. The chord is 2ρ. With sin β = 1/ρ, arc ÷ chord i
 
 | | Lower limit (this page) | Best example |
 |---|---|---|
-| Closed convex surface in ordinary space | 1.3573 | 1.552, a cone (2019 paper) |
+| Closed convex surface in ordinary space | 1.3573 | below 1.52 ([`CONVEX.md`](CONVEX.md)) |
 | Closed convex surfaces, all dimensions | 1.2624 | below 1.4 ([`HIGHDIM.md`](HIGHDIM.md)) |
 
 The surface in [`PROOF.md`](PROOF.md) is below 1.51, but it has slight dents, so this limit does not cover it.

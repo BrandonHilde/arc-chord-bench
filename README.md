@@ -89,13 +89,14 @@ circle of radius 65.
 ## Curved surfaces: how small can the worst ratio be?
 
 For any closed surface, take the largest arc ÷ chord over all pairs of its points. A round ball has π/2 = 1.571. How small can this worst
-ratio be? S. Baader, L. Studer and R. Züst asked this in 2019 ([arXiv:1904.07824](https://arxiv.org/abs/1904.07824)). Three new results are in [`roundness/`](roundness/):
+ratio be? S. Baader, L. Studer and R. Züst asked this in 2019 ([arXiv:1904.07824](https://arxiv.org/abs/1904.07824)). New results are in [`roundness/`](roundness/):
 
 | | Known before | Here | Proof |
 |---|---|---|---|
 | No convex surface in ordinary space can be below | 1.111 | [**1.357**](roundness/LOWER.md) | Lean |
 | No convex surface of any dimension can be below | 1.111 | [**1.262**](roundness/LOWER.md) | Lean |
-| Best shape in ordinary space (ours has slight dents, so the first row does not cover it) | 1.552 | [**below 1.51**](roundness/PROOF.md) | by computer (C, not Lean) |
+| Best convex shape in ordinary space | 1.552 | [**below 1.52**](roundness/CONVEX.md) | by computer (C, not Lean) |
+| Best shape in ordinary space, slight dents allowed | 1.552 | [**below 1.51**](roundness/PROOF.md) | by computer (C, not Lean) |
 | Best shape in very high dimension (convex) | above √2 = 1.414 | [**below 1.4**](roundness/HIGHDIM.md) | Lean |
 
 The last row answers a question in that paper: can the worst ratio of a sphere, in some dimension, be √2 or smaller? Yes. "Known before" is the best we

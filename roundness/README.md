@@ -16,11 +16,12 @@ touching planes give ρ ≤ 1/sin(θ/2). A path between these points has to go a
 **Theorem 2** ([`HIGHDIM.md`](HIGHDIM.md), Lean: `Roundness.main_theorem`). For every N ≥ 2·10²⁰ the convex hypersurface |x₊|² + 10⁻⁶|x₋|² = 1 in R^N has distortion at most 1.4 < √2. So the answer to
 Question 3 is yes, already for k = 1.
 
-**Theorem 3** ([`PROOF.md`](PROOF.md), computer proof in C). An explicit rounded tetrahedron in R³, not quite convex, has distortion below 1.51. The best value in the paper is 1.552….
+**Theorem 3** ([`PROOF.md`](PROOF.md), computer proof in C). An explicit rounded tetrahedron in R³, not quite convex, has distortion below 1.51.
+An explicit convex one has distortion below 1.52 ([`CONVEX.md`](CONVEX.md)). The best value in the paper is 1.552….
 
 | | Lower limit | Upper limit |
 |---|---|---|
-| convex surfaces in R³ | 1.3573 | 1.552… (cone, 2019 paper) |
+| convex surfaces in R³ | 1.3573 | 1.52 (before: 1.552…, cone, 2019 paper) |
 | convex hypersurfaces, all dimensions | 1.2624 | 1.4 (numerical evidence for about 1.2641) |
 | all closed surfaces in R³ | 1.1107 (Gromov, Pansu) | 1.51 |
 
@@ -28,5 +29,5 @@ Question 3 is yes, already for k = 1.
 no earlier version of these results. We have not read Gromov's book, or V. A. Zalgaller's 1948 paper on a closely related question.
 
     cd lean && lake build Roundness                          # Theorems 1 and 2
-    cd roundness && sh run.sh                                # Theorem 3, about a minute on 6 cores
+    cd roundness && sh run.sh && sh run.sh 1.52 convex       # Theorem 3, about two minutes on 6 cores
     cd roundness && PYTHON=../.venv/bin/python sh run_highdim.sh     # extra checks of Theorem 2

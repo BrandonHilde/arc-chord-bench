@@ -14,7 +14,7 @@ the limit is at least 1.357 ([`LOWER.md`](LOWER.md), new), but the surface below
 
 The surface X, a rounded tetrahedron, has distortion **below 1.51**.
 
-The proof is by computer: `certify.c` covers all pairs of points with about 1.13 million pairs of small patches and proves the
+The proof is by computer: `certify.c` covers all pairs of points with about 1.12 million pairs of small patches and proves the
 bound on each. It uses ordinary double precision with a safety margin of 1e-9, not exact interval arithmetic. The margin
 is far larger than the rounding, including slivers of about 1e-16 between rounded patches. It still proves everything with a margin of 1e-6.
 A separate AI review found no error in the proof. It has not been checked by a mathematician, or in Lean.
@@ -54,10 +54,10 @@ If a patch pair fails, it is cut into four and tried again. Pairs that never suc
 | Shortest curve between (1,0,0) and (−1,0,0), different code | below 1.51 | 1.5069, the worst pair known |
 | Total area of the proved patch pairs | 2π²/3 = 6.57974 | 6.57974, so none is missing |
 
-Run it with `sh run.sh` (about half a minute).
+Run it with `sh run.sh` (about a minute).
 
 ## What is not known
 
 Searches over other shapes, with and without symmetry, found nothing below about 1.50. (Those quick searches
 can read about 0.005 too low.) That is evidence, not proof, that the best value is near there. For all closed surfaces the smallest possible
-value is between 1.1107 and 1.51. For convex ones it is between 1.357 ([`LOWER.md`](LOWER.md)) and 1.552 (the cone).
+value is between 1.1107 and 1.51. For convex ones it is between 1.357 ([`LOWER.md`](LOWER.md)) and 1.52 ([`CONVEX.md`](CONVEX.md)).
