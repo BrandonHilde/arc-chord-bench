@@ -16,16 +16,19 @@ touching planes give ρ ≤ 1/sin(θ/2). A path between these points has to go a
 **Theorem 2** ([`HIGHDIM.md`](HIGHDIM.md), Lean: `Roundness.main_theorem`). For every N ≥ 2·10²⁰ the convex hypersurface |x₊|² + 10⁻⁶|x₋|² = 1 in R^N has distortion at most 1.4 < √2. So the answer to
 Question 3 is yes, already for k = 1.
 
+**Theorem 2′** ([`ALMOST.md`](ALMOST.md), written proof with a finite computer check in C). Let C = {x ∈ R^N : all xᵢ ≤ 0, |x| ≤ 10⁹} and N ≥ 10³¹. The boundary of C + (unit ball) has distortion below 1.27. With Theorem 1,
+the smallest distortion of closed convex hypersurfaces over all dimensions is between 1.2624 and 1.27.
+
 **Theorem 3** ([`PROOF.md`](PROOF.md), computer proof in C). An explicit rounded tetrahedron in R³, not quite convex, has distortion below 1.51.
 An explicit convex one has distortion below 1.52 ([`CONVEX.md`](CONVEX.md)). The best value in the paper is 1.552….
 
 | | Lower limit | Upper limit |
 |---|---|---|
 | convex surfaces in R³ | 1.3573 | 1.52 (before: 1.552…, cone, 2019 paper) |
-| convex hypersurfaces, all dimensions | 1.2624 | 1.4 (numerical evidence for about 1.2641) |
+| convex hypersurfaces, all dimensions | 1.2624 | 1.27 (1.4 in Lean) |
 | all closed surfaces in R³ | 1.1107 (Gromov, Pansu) | 1.51 |
 
-**Status.** Theorems 1 and 2 are fully proved in Lean 4 with Mathlib, using only its standard axioms. Theorem 3 uses ordinary floating point with a safety margin. No mathematician has reviewed any of this. We found
+**Status.** Theorems 1 and 2 are fully proved in Lean 4 with Mathlib, using only its standard axioms. Theorems 2′ and 3 use ordinary floating point with a safety margin. No mathematician has reviewed any of this. We found
 no earlier version of these results. We have not read Gromov's book, or V. A. Zalgaller's 1948 paper on a closely related question.
 
     cd lean && lake build Roundness                          # Theorems 1 and 2

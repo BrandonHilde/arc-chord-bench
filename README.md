@@ -98,8 +98,9 @@ ratio be? S. Baader, L. Studer and R. Züst asked this in 2019 ([arXiv:1904.0782
 | Best convex shape in ordinary space | 1.552 | [**below 1.52**](roundness/CONVEX.md) | by computer (C, not Lean) |
 | Best shape in ordinary space, slight dents allowed | 1.552 | [**below 1.51**](roundness/PROOF.md) | by computer (C, not Lean) |
 | Best shape in very high dimension (convex) | above √2 = 1.414 | [**below 1.4**](roundness/HIGHDIM.md) | Lean |
+| The same, a better shape | | [**below 1.27**](roundness/ALMOST.md) | written, with a check by computer (C, not Lean) |
 
-The last row answers a question in that paper: can the worst ratio of a sphere, in some dimension, be √2 or smaller? Yes. "Known before" is the best we
+So over all dimensions, the smallest possible worst ratio of a convex surface is between 1.262 and 1.27. The last two rows also answer a question in that paper: can the worst ratio of a sphere, in some dimension, be √2 or smaller? Yes. "Known before" is the best we
 found in the literature. We cannot be certain that nobody did this earlier, and no mathematician has reviewed it.
 
 [`constants/`](constants/README.md) shows which well-known constants are exact arc and chord points, on one graph.

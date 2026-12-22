@@ -45,15 +45,14 @@ around it, and straight on. The chord is 2ρ. With sin β = 1/ρ, arc ÷ chord i
 | | Lower limit (this page) | Best example |
 |---|---|---|
 | Closed convex surface in ordinary space | 1.3573 | below 1.52 ([`CONVEX.md`](CONVEX.md)) |
-| Closed convex surfaces, all dimensions | 1.2624 | below 1.4 ([`HIGHDIM.md`](HIGHDIM.md)) |
+| Closed convex surfaces, all dimensions | 1.2624 | below 1.27 ([`ALMOST.md`](ALMOST.md), by computer); below 1.4 ([`HIGHDIM.md`](HIGHDIM.md), in Lean) |
 
 The surface in [`PROOF.md`](PROOF.md) is below 1.51, but it has slight dents, so this limit does not cover it.
 
-In high dimension the smallest possible worst ratio is between 1.262 and 1.4.
+In high dimension the smallest possible worst ratio is between 1.2624 and 1.27. So there the lower limit is almost exact.
 
-**The lower limit may be almost exact there.** The shape in `HIGHDIM.md`, taken to its limit (ε → 0, N → ∞), is the set of points at distance 1 from the region where every coordinate
-is ≤ 0. `limit_shape.py` searches for its worst pair. From about 300 starts with 2, 3 and 4 active coordinates it always ended near the same kind of pair, (1, −1.05) and (−1.05, 1),
-with ratio 1.2641. The lower limit is 1.2625. This is a numerical search, not a proof. What is proved for that shape is 1.4.
+The shape in `ALMOST.md` is the set of points at distance 1 from the region where every coordinate is ≤ 0, closed off very far away. `limit_shape.py` searches for its worst pair. From about 300 starts with 2, 3 and 4 active coordinates
+it always ended near the same kind of pair, (1, −1.05) and (−1.05, 1), with ratio 1.2641.
 
 ## Checks
 
